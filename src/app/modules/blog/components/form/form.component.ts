@@ -8,9 +8,9 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Article } from '../../../../interfaces/article';
-import { FAKE_ARTICLES } from '../../data/fake-articles';
 import { JsonPipe, NgIf } from '@angular/common';
 import { ArticlesService } from '../../../../services/articles.service';
+import { MASTER_PASSWORD } from '../../../../secrets/blog-secret';
 
 @Component({
   selector: 'app-form',
@@ -23,7 +23,7 @@ export class FormComponent implements OnInit {
   isEditMode: boolean = false;
   articleId: string | null = null;
   article: Article | null = null;
-  master_password: string = 'xot1g93+yIn_br+bu5';
+  master_password: string = '';
   current_password: string = '';
 
   constructor(
@@ -39,6 +39,7 @@ export class FormComponent implements OnInit {
       content: ['', [Validators.required, Validators.minLength(20)]],
       image: [''],
     });
+    this.master_password = MASTER_PASSWORD;
   }
 
   ngOnInit() {

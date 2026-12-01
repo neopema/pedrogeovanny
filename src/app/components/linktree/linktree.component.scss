@@ -1,5 +1,5 @@
 #linktree::before {
-  background-image: url(../../../../public/images/me.webp);
+  background-image: url(../../../../public/images/me-mobile.webp);
   background-position: 45% 540%;
   background-size: auto 110%;
 
@@ -58,13 +58,14 @@
 
     div.main {
       backdrop-filter: blur(1.8rem);
-      min-height: 7.2rem;
+      min-height: fit-content !important;
+      padding-bottom: 0.9rem;
       background-image: linear-gradient(
           -36deg,
           rgb(145, 255, 20),
           rgb(175, 143, 1)
         ),
-        url(../../../../public/images/gallery.jpg);
+        url(../../../../public/images/gallery-mobile.webp);
       background-blend-mode: difference;
       &:hover {
         span {
@@ -90,20 +91,20 @@
     }
 
     .web {
-      background-image: url(../../../../public/images/shot.png);
+      background-image: url(../../../../public/images/shot.webp);
       //   filter: blur(0.54rem);
     }
 
     .blog {
-      background-image: url(../../../../public/images/shot_b.png);
+      background-image: url(../../../../public/images/shot_b.webp);
     }
 
     .music {
-      background-image: url(../../../../public/images/que-bailen-los-gusanos-cover.png);
+      background-image: url("/images/que-bailen-los-gusanos-cover.webp");
     }
 
     .email {
-      background-image: url(../../../../public/images/article.png);
+      background-image: url(../../../../public/images/article-mobile.webp);
     }
   }
 
@@ -160,6 +161,7 @@
 @media (width >= 1024px) {
   #linktree::before {
     // filter: blur(0.45rem);
+    background-image: url(../../../../public/images/me.webp);
     background-size: 180% auto;
     background-position: center 2600%;
   }
