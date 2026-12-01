@@ -1,5 +1,5 @@
 #gallery::before {
-  background-image: url(../../../../../public/images/gallery.jpg);
+  background-image: url(../../../../../public/images/gallery-mobile.webp);
   background-position: 38% 54%;
   background-size: auto 140%;
   filter: blur(0.36rem);
@@ -35,59 +35,54 @@
   padding: 0 1.26rem;
 
   div {
-    background-position: center;
-    background-size: cover;
     border-radius: 1.8rem;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
   }
 }
 
 .div1 {
   grid-area: 4 / 2 / 5 / 3;
-  background-image: url(../../../../../public/images/archive/abju_shot.jfif);
 }
 .div2 {
   grid-area: 1 / 3 / 3 / 5;
-  background-image: url(../../../../../public/images/archive/me_gif.webp);
 }
 .div3 {
   grid-area: 4 / 1 / 6 / 2;
-  background-image: url(../../../../../public/images/archive/DSC_0719.jpg);
 }
 .div4 {
   grid-area: 7 / 3 / 9 / 4;
-  background-image: url(../../../../../public/images/archive/DSC_0758.jpg);
 }
 .div5 {
   grid-area: 3 / 4 / 5 / 5;
-  background-image: url(../../../../../public/images/archive/IMG_9031.JPG);
 }
 .div6 {
   grid-area: 3 / 1 / 4 / 4;
-  background-image: url(../../../../../public/images/archive/font-des.jpg);
 }
 .div7 {
   grid-area: 5 / 2 / 7 / 5;
-  background-image: url(../../../../../public/images/archive/me.JPG);
 }
 .div8 {
   grid-area: 7 / 1 / 9 / 3;
-  background-image: url(../../../../../public/images/archive/adellupov.jpg);
 }
 .div9 {
   grid-area: 4 / 3 / 5 / 4;
-  background-image: url(../../../../../public/images/archive/cuadricartoon.png);
 }
 .div10 {
   grid-area: 7 / 4 / 9 / 5;
-  background-image: url(../../../../../public/images/archive/DSC_0754.jpg);
 }
 .div11 {
   grid-area: 1 / 1 / 3 / 3;
-  background-image: url(../../../../../public/images/archive/gusaneo_0.png);
 }
 .div12 {
   grid-area: 6 / 1 / 7 / 2;
-  background-image: url(../../../../../public/images/archive/animation.png);
 }
 
 .modal {
@@ -129,6 +124,9 @@
       text-align: center;
       img {
         width: 90%;
+        height: auto;
+        max-height: 100%;
+        object-fit: contain;
       }
     }
 
@@ -146,6 +144,7 @@
 
 @media (width >= 1024px) {
   #gallery::before {
+    background-image: url(../../../../../public/images/gallery.webp);
     background-position: 36% bottom;
     background-size: auto 162%;
     filter: blur(0.45rem);
@@ -209,50 +208,38 @@
 
   .div1 {
     grid-area: 1 / 1 / 2 / 2;
-    background-image: url(../../../../../public/images/archive/abju_shot.jfif);
   }
   .div2 {
     grid-area: 1 / 2 / 3 / 3;
-    background-image: url(../../../../../public/images/archive/me_gif.webp);
   }
   .div3 {
     grid-area: 2 / 1 / 4 / 2;
-    background-image: url(../../../../../public/images/archive/DSC_0719.jpg);
   }
   .div4 {
     grid-area: 1 / 3 / 3 / 5;
-    background-image: url(../../../../../public/images/archive/DSC_0758.jpg);
   }
   .div5 {
     grid-area: 1 / 5 / 4 / 6;
-    background-image: url(../../../../../public/images/archive/IMG_9031.JPG);
   }
   .div6 {
     grid-area: 3 / 4 / 4 / 5;
-    background-image: url(../../../../../public/images/archive/font-des.jpg);
   }
   .div7 {
     grid-area: 4 / 1 / 5 / 3;
-    background-image: url(../../../../../public/images/archive/me.JPG);
   }
   .div8 {
     grid-area: 3 / 3 / 5 / 4;
-    background-image: url(../../../../../public/images/archive/adellupov.jpg);
   }
   .div9 {
     grid-area: 3 / 2 / 4 / 3;
-    background-image: url(../../../../../public/images/archive/cuadricartoon.png);
   }
   .div10 {
     grid-area: 4 / 4 / 6 / 6;
-    background-image: url(../../../../../public/images/archive/DSC_0754.jpg);
   }
   .div11 {
     grid-area: 5 / 2 / 6 / 4;
-    background-image: url(../../../../../public/images/archive/gusaneo_0.png);
   }
   .div12 {
     grid-area: 5 / 1 / 6 / 2;
-    background-image: url(../../../../../public/images/archive/animation.png);
   }
 }

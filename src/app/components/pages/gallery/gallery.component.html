@@ -3,18 +3,18 @@
 
   <div class="substance">
     <div class="archive">
-      <div (click)="openModal(0)" class="div1"></div>
-      <div (click)="openModal(1)" class="div2"></div>
-      <div (click)="openModal(2)" class="div3"></div>
-      <div (click)="openModal(3)" class="div4"></div>
-      <div (click)="openModal(4)" class="div5"></div>
-      <div (click)="openModal(5)" class="div6"></div>
-      <div (click)="openModal(6)" class="div7"></div>
-      <div (click)="openModal(7)" class="div8"></div>
-      <div (click)="openModal(8)" class="div9"></div>
-      <div (click)="openModal(9)" class="div10"></div>
-      <div (click)="openModal(10)" class="div11"></div>
-      <div (click)="openModal(11)" class="div12"></div>
+      @for (item of items; track item.tileClass; let i = $index) {
+      <div (click)="openModal(i)" [class]="item.tileClass">
+        <img
+          [src]="item.thumbSrc"
+          [alt]="item.title"
+          [attr.loading]="item.eager ? 'eager' : 'lazy'"
+          decoding="async"
+          [attr.width]="item.thumbWidth"
+          [attr.height]="item.thumbHeight"
+        />
+      </div>
+      }
     </div>
   </div>
 
@@ -28,7 +28,15 @@
       <a (click)="closeModal()">cerrar</a>
     </div>
     <div class="image">
-      <img [src]="current_modal[2]" alt="" />
+      @if (modalOpen && current_modal[2]) {
+      <img
+        [src]="current_modal[2]"
+        [alt]="current_modal[0]"
+        decoding="async"
+        [attr.width]="currentDimensions[0]"
+        [attr.height]="currentDimensions[1]"
+      />
+      }
     </div>
     <div class="desc font-roboto">{{ current_modal[1] }}</div>
   </div>

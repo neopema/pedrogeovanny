@@ -1,28 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
 @font-face {
-  font-family: "Doto";
-  src: url("../public/fonts/Doto.ttf") format("truetype-variations");
-  font-weight: 100 900;
-}
-
-@font-face {
   font-family: "RobotoMono";
-  src: url("../public/fonts/RobotoMono.ttf") format("truetype-variations");
+  src: url("../public/fonts/RobotoMono.woff2") format("woff2");
   font-weight: 100 900;
-}
-
-@font-face {
-  font-family: "Barriecito";
-  src: url("../public/fonts/Barriecito.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "BigShouldersInline";
-  src: url("../public/fonts/BigShouldersInline.ttf")
-    format("truetype-variations");
+  src: url("../public/fonts/BigShouldersInline.woff2") format("woff2");
   font-weight: 100 900;
+  font-display: swap;
 }
 
 :root {
@@ -39,16 +27,8 @@ body {
   background-color: var(--fondo) !important;
 }
 
-.font-doto {
-  font-family: "Doto";
-}
-
 .font-roboto {
   font-family: "RobotoMono";
-}
-
-.font-barrio {
-  font-family: "Barriecito";
 }
 
 .font-big-shoulders-inline {

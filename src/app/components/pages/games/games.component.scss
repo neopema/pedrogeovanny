@@ -1,8 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&display=swap");
-.special-gothic-expanded-one-regular {
-  font-family: "Special Gothic Expanded One", sans-serif;
-  font-weight: 400;
-  font-style: normal;
+@font-face {
+  font-family: "Doto";
+  src: url("../../../../../public/fonts/Doto.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.font-doto {
+  font-family: "Doto";
 }
 
 ::-webkit-scrollbar {
@@ -30,7 +34,7 @@
 }
 
 #games::before {
-  background-image: url(../../../../../public/images/games.png);
+  background-image: url(../../../../../public/images/games-mobile.webp);
   background-position: center center;
   background-size: auto 100%;
   // filter: blur(0.18rem);
@@ -98,7 +102,7 @@ header {
     margin-top: 5.4rem;
     height: 180px;
     position: relative;
-    background-image: url(../../../../../public/images/bg_site.png);
+    background-image: url(../../../../../public/images/bg_site.webp);
     background-position: center center;
     background-size: auto 100%;
     opacity: 0.54;
@@ -132,7 +136,7 @@ header {
   div.endspace {
     height: 405px;
     position: relative;
-    background-image: url(../../../../../public/images/bg_site_under.png);
+    background-image: url(../../../../../public/images/bg_site_under.webp);
     background-position: center center;
     background-size: auto 100%;
     opacity: 0.54;
@@ -243,7 +247,7 @@ div.bypg {
 
 @media (width >= 1024px) {
   #games::before {
-    background-image: url(../../../../../public/images/games.png);
+    background-image: url(../../../../../public/images/games.webp);
     background-position: bottom center;
     background-size: 100% auto;
     // filter: blur(0.36rem);

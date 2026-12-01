@@ -53,7 +53,7 @@
   }
 
   ::before {
-    background-image: url(../../../../../public/images/me.webp);
+    background-image: url(../../../../../public/images/me-mobile.webp);
     background-position: 45% center;
     background-size: auto 100%;
     // background-position: 38% 75%;
@@ -93,6 +93,7 @@ div.mark {
     height: 100%;
     img {
       height: 100%;
+      width: auto;
     }
   }
 }
@@ -274,6 +275,7 @@ footer {
       animation: unset;
       filter: blur(0.36rem);
 
+      background-image: url(../../../../../public/images/me.webp);
       background-position: center center;
       background-size: 100% auto;
     }

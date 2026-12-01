@@ -28,7 +28,61 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": [
+                  "**/desktop.ini",
+                  "fonts/RobotoMono.woff2",
+                  "fonts/BigShouldersInline.woff2",
+                  "fonts/Doto.woff2",
+                  "images/home-mobile.webp",
+                  "images/bio.webp",
+                  "images/bio_v.webp",
+                  "images/bio-portrait.webp",
+                  "images/bio-portrait-mobile.webp",
+                  "images/music_.webp",
+                  "images/music_-mobile.webp",
+                  "images/games.webp",
+                  "images/games-mobile.webp",
+                  "images/bg_site.webp",
+                  "images/bg_site_under.webp",
+                  "images/gallery.webp",
+                  "images/gallery-mobile.webp",
+                  "images/shot.webp",
+                  "images/shot_b.webp",
+                  "images/article.webp",
+                  "images/article-mobile.webp",
+                  "images/blog.webp",
+                  "images/blog-mobile.webp",
+                  "images/me.webp",
+                  "images/me-mobile.webp",
+                  "images/bio-back.png",
+                  "images/bio-back-m.png",
+                  "images/cactux.png",
+                  "images/code.jpg",
+                  "images/code.png",
+                  "images/colab.JPG",
+                  "images/game.jpg",
+                  "images/games-v.jpg",
+                  "images/games.jpg",
+                  "images/keys.jpg",
+                  "images/logo_animate_white.gif",
+                  "images/me.JPG",
+                  "images/modeling.jpg",
+                  "images/music.png",
+                  "images/prepro-1.jpg",
+                  "images/test/**",
+                  "images/archive/abju.png",
+                  "images/archive/abju_b.png",
+                  "images/archive/animation_2.jpg",
+                  "images/archive/beta.png",
+                  "images/archive/burrito.webp",
+                  "images/archive/gusaneo_1.png",
+                  "images/archive/inkling.png",
+                  "images/archive/plant.jpg",
+                  "images/archive/rubiapp.png",
+                  "images/archive/simio.jpg",
+                  "images/archive/triangle.png"
+                ]
               }
             ],
             "styles": [
@@ -38,16 +92,26 @@
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": {
+                  "inline": true
+                }
+              },
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "350kB",
+                  "maximumError": "500kB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "6kB",
+                  "maximumError": "10kB"
                 }
               ],
               "outputHashing": "all"

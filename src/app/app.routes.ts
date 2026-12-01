@@ -1,41 +1,52 @@
 import { Routes } from '@angular/router';
-import { WelcomeComponent } from './components/pages/welcome/welcome.component';
-import { MusicComponent } from './components/pages/music/music.component';
-import { BioComponent } from './components/pages/bio/bio.component';
-import { GamesComponent } from './components/pages/games/games.component';
-import { GalleryComponent } from './components/pages/gallery/gallery.component';
-import { HomeComponent } from './components/pages/home/home.component';
-import { LinktreeComponent } from './components/linktree/linktree.component';
 
 export const routes: Routes = [
   {
     path: '',
-    component: HomeComponent,
+    loadComponent: () =>
+      import('./components/pages/home/home.component').then(
+        (m) => m.HomeComponent
+      ),
     title: 'pedro geovanny | digital artist',
   },
   {
     path: 'alt',
-    component: WelcomeComponent,
+    loadComponent: () =>
+      import('./components/pages/welcome/welcome.component').then(
+        (m) => m.WelcomeComponent
+      ),
     title: 'pedro geovanny | digital artist',
   },
   {
     path: 'music',
-    component: MusicComponent,
+    loadComponent: () =>
+      import('./components/pages/music/music.component').then(
+        (m) => m.MusicComponent
+      ),
     title: 'pedro geovanny | music',
   },
   {
     path: 'bio',
-    component: BioComponent,
+    loadComponent: () =>
+      import('./components/pages/bio/bio.component').then(
+        (m) => m.BioComponent
+      ),
     title: 'pedro geovanny | bio',
   },
   {
     path: 'games',
-    component: GamesComponent,
+    loadComponent: () =>
+      import('./components/pages/games/games.component').then(
+        (m) => m.GamesComponent
+      ),
     title: 'pedro geovanny | games',
   },
   {
     path: 'archive',
-    component: GalleryComponent,
+    loadComponent: () =>
+      import('./components/pages/gallery/gallery.component').then(
+        (m) => m.GalleryComponent
+      ),
     title: 'pedro geovanny | archive',
   },
   {
@@ -45,7 +56,10 @@ export const routes: Routes = [
   },
   {
     path: 'linktree',
-    component: LinktreeComponent,
+    loadComponent: () =>
+      import('./components/linktree/linktree.component').then(
+        (m) => m.LinktreeComponent
+      ),
     title: 'pedro geovanny | linktree',
   },
 ];

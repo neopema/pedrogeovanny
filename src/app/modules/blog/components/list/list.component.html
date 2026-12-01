@@ -2,11 +2,13 @@
   <app-header [title]="'blog'"></app-header>
 
   <div class="substance">
-    <div *ngFor="let article of articles" class="article">
+    <div *ngFor="let article of articles; let i = index" class="article">
       <img
         [src]="article.image"
         alt="{{ article.title }}"
         class="article-image"
+        [attr.loading]="i > 1 ? 'lazy' : 'eager'"
+        decoding="async"
       />
       <h2>{{ article.title }}</h2>
       <p class="font-roboto">{{ article.summary }}</p>

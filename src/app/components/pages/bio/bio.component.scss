@@ -19,7 +19,7 @@
 }
 
 #bio::before {
-  background-image: url(../../../../../public/images/bio_v.png);
+  background-image: url(../../../../../public/images/bio_v.webp);
   background-position: center center;
   background-size: auto 100%;
   // filter: blur(0.18rem);
@@ -76,7 +76,7 @@
 
   .main_img {
     grid-area: main_image;
-    background-image: url("../../../../../public/images/bio.JPG");
+    background-image: url("../../../../../public/images/bio-portrait-mobile.webp");
     background-size: 120% auto;
     background-position: center 27%;
   }
@@ -123,7 +123,7 @@
   }
 
   #bio::before {
-    background-image: url(../../../../../public/images/bio.png);
+    background-image: url(../../../../../public/images/bio.webp);
     background-position: center top;
     background-size: 100% auto;
     filter: blur(0rem);
@@ -153,6 +153,7 @@
     }
 
     .main_img {
+      background-image: url("../../../../../public/images/bio-portrait.webp");
       background-size: auto 100%;
       background-position: 36% 80%;
     }
