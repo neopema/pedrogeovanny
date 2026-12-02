@@ -39,28 +39,28 @@ export const PAGE_BACKGROUNDS: Readonly<
 > = {
   home: {
     effect: 'slit-scan',
-    imageSrc: 'images/archive/me.webp',
-    thumbSrc: 'images/archive/thumbs/me.webp',
+    imageSrc: '/images/archive/me.webp',
+    thumbSrc: '/images/archive/thumbs/me.webp',
     focus: [0.39, 0.56],
   },
   bio: {
     effect: 'halftone',
-    imageSrc: 'images/bio.webp',
+    imageSrc: '/images/bio.webp',
     focus: [0.5, 0.52],
   },
   music: {
     effect: 'solarized',
-    imageSrc: 'images/music_.webp',
+    imageSrc: '/images/music_.webp',
     focus: [0.5, 0.42],
   },
   games: {
     effect: 'topo',
-    imageSrc: 'images/games.webp',
+    imageSrc: '/images/games.webp',
     focus: [0.5, 0.5],
   },
   archive: {
     effect: 'glass',
-    imageSrc: 'images/gallery.webp',
+    imageSrc: '/images/gallery.webp',
     focus: [0.46, 0.48],
   },
 };

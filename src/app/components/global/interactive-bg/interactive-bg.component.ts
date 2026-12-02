@@ -421,6 +421,10 @@ export class InteractiveBgComponent implements AfterViewInit, OnDestroy {
     gl.deleteShader(fs);
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error(
+        '[InteractiveBg] Program link error:',
+        gl.getProgramInfoLog(program)
+      );
       gl.deleteProgram(program);
       return null;
     }
@@ -452,15 +456,37 @@ export class InteractiveBgComponent implements AfterViewInit, OnDestroy {
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error(
+        '[InteractiveBg] Shader compile error:',
+        gl.getShaderInfoLog(shader)
+      );
       gl.deleteShader(shader);
       return null;
     }
     return shader;
   }
 
+  private normalizeImageUrl(src: string): string {
+    if (
+      src.startsWith('/') ||
+      src.startsWith('http://') ||
+      src.startsWith('https://') ||
+      src.startsWith('data:') ||
+      src.startsWith('blob:')
+    ) {
+      return src;
+    }
+    return `/${src}`;
+  }
+
   private loadTextureImages(imageSrc: string, thumbSrc?: string): void {
     const activeKey = this.loadedImageKey;
     let fullLoaded = false;
+    let thumbLoaded = false;
+    const resolvedFullSrc = this.normalizeImageUrl(imageSrc);
+    const resolvedThumbSrc = thumbSrc
+      ? this.normalizeImageUrl(thumbSrc)
+      : undefined;
 
     const upload = (img: HTMLImageElement) => {
       if (
@@ -520,16 +546,17 @@ export class InteractiveBgComponent implements AfterViewInit, OnDestroy {
       gl.generateMipmap(gl.TEXTURE_2D);
     };
 
-    if (thumbSrc) {
+    if (resolvedThumbSrc) {
       const thumb = new Image();
       thumb.crossOrigin = 'anonymous';
       thumb.decoding = 'async';
       thumb.onload = () => {
         if (!fullLoaded) {
+          thumbLoaded = true;
           upload(thumb);
         }
       };
-      thumb.src = thumbSrc;
+      thumb.src = resolvedThumbSrc;
     }
 
     const full = new Image();
@@ -537,8 +564,19 @@ export class InteractiveBgComponent implements AfterViewInit, OnDestroy {
     full.decoding = 'async';
     full.onload = () => {
       fullLoaded = true;
+      this.canvasRef.nativeElement.style.display = '';
       upload(full);
     };
-    full.src = imageSrc;
+    full.onerror = () => {
+      console.error(
+        '[InteractiveBg] Failed to load background texture:',
+        resolvedFullSrc
+      );
+      if (!thumbLoaded && !this.destroyed && activeKey === this.loadedImageKey) {
+        this.canvasRef.nativeElement.style.display = 'none';
+        this.ngZone.run(() => this.webglReady.emit(false));
+      }
+    };
+    full.src = resolvedFullSrc;
   }
 }
