@@ -26,66 +26,46 @@
   font-style: normal;
 }
 
-@property --angle {
-  syntax: "<angle>";
-  initial-value: -225deg;
-  inherits: false;
-}
-
+/* Fallback background only when WebGL2 is unavailable */
 #welcome::before {
-  background-image: url(../../../../../public/images/home-mobile.webp);
-  background-position: 45% center;
-  background-size: auto 100%;
-
-  border-image: fill 1
-    conic-gradient(
-      from var(--angle) in oklch,
-      rgba(150, 0, 163, 0.27) 9%,
-      rgba(175, 143, 1, 0.3) 18%,
-      rgba(145, 255, 20, 0.366) 27%,
-      rgba(163, 0, 22, 0.36) 45%,
-      rgba(150, 0, 163, 0.27) 72%
-    );
-  animation: rotate 45s linear infinite;
-  // filter: blur(0.36rem);
+  background-image: linear-gradient(
+      rgba(5, 5, 8, 0.56),
+      rgba(5, 5, 8, 0.68)
+    ),
+    url(/images/archive/me.webp);
+  background-position: 39% 43%;
+  background-size: cover;
 }
 
-@keyframes rotate {
-  to {
-    --angle: 135deg;
-  }
-}
-
-#glcanvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1; /* Asegura que el canvas esté detrás de otros elementos */
+#welcome.webgl-active::before {
+  content: none;
   display: none;
 }
 
+#welcome {
+  position: relative;
+  z-index: 1;
+}
+
 header {
-  //centrar los elementos
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  // background-color: red;
   height: 72%;
 
   h1 {
     margin: 0;
     font-size: calc(1rem + 8vw + 7vh);
     line-height: calc(1.8rem + 6vw + 5vh);
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
     &::selection {
       background: #000000;
-      color: #fff; /* Color blanco para el texto seleccionado */
+      color: #fff;
     }
     &::-moz-selection {
       background: #000000;
-      color: #fff; /* Color blanco para el texto seleccionado */
+      color: #fff;
     }
   }
 
@@ -100,13 +80,16 @@ header {
         padding-top: 0.45rem;
         a {
           text-decoration: none;
+          text-shadow: 0 1px 14px rgba(0, 0, 0, 0.65);
+          padding: 0.1rem 0.35rem;
+          transition: background-color 0.16s ease;
           &::selection {
             background: #000000;
-            color: #fff; /* Color blanco para el texto seleccionado */
+            color: #fff;
           }
           &::-moz-selection {
             background: #000000;
-            color: #fff; /* Color blanco para el texto seleccionado */
+            color: #fff;
           }
         }
       }
@@ -115,7 +98,6 @@ header {
 }
 
 footer {
-  // background-color: blue;
   height: 28%;
   display: flex;
   flex-direction: column;
@@ -127,13 +109,14 @@ footer {
     a {
       display: inline-block;
       margin: 0 1.17rem;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
     }
   }
+
   div.mark {
     display: flex;
     justify-content: flex-end;
     margin-top: auto;
-
     height: calc(1rem + 5vw + 4vh);
 
     div {
@@ -143,6 +126,7 @@ footer {
     div.text {
       text-align: right;
       margin: auto 0;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
     }
 
     div.logo {
@@ -156,14 +140,6 @@ footer {
 }
 
 @media (width >= 1024px) {
-  #welcome::before {
-    // filter: blur(0.45rem);
-    background-size: 100% auto;
-    background-image: unset;
-    // border-image: unset;
-    animation: unset;
-  }
-
   header {
     nav {
       ul {
@@ -182,9 +158,5 @@ footer {
     div.mark {
       height: calc(1rem + 2vw + 1vh);
     }
-  }
-
-  #glcanvas {
-    display: block;
   }
 }

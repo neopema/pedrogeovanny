@@ -30,7 +30,14 @@
 }
 
 #games {
+  position: relative;
+  z-index: 1;
   overflow-y: scroll;
+}
+
+#games.webgl-active::before {
+  content: none;
+  display: none;
 }
 
 #games::before {

@@ -1,5 +1,12 @@
 #bio {
+  position: relative;
+  z-index: 1;
   overflow-y: scroll;
+}
+
+#bio.webgl-active::before {
+  content: none;
+  display: none;
 }
 
 ::-webkit-scrollbar {

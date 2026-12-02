@@ -1,5 +1,11 @@
-<canvas id="glcanvas" width="100vw" height="100vh" tabindex="1"> </canvas>
-<div id="welcome" class="content">
+<app-interactive-bg
+  [effect]="bg.effect"
+  [imageSrc]="bg.imageSrc"
+  [thumbSrc]="bg.thumbSrc"
+  [focus]="bg.focus"
+  (webglReady)="webglReady.set($event)"
+/>
+<div id="welcome" class="content" [class.webgl-active]="webglReady()">
   <header>
     <div>
       <h1 class="font-big-shoulders-inline">pedro geovanny</h1>

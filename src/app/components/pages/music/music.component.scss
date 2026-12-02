@@ -74,7 +74,14 @@
 }
 
 #music {
+  position: relative;
+  z-index: 1;
   overflow-y: scroll;
+}
+
+#music.webgl-active::before {
+  content: none;
+  display: none;
 }
 
 #music::before {

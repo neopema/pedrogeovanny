@@ -1,4 +1,11 @@
-<div id="gallery" class="content">
+<app-interactive-bg
+  [effect]="bg.effect"
+  [imageSrc]="bg.imageSrc"
+  [thumbSrc]="bg.thumbSrc"
+  [focus]="bg.focus"
+  (webglReady)="webglReady.set($event)"
+/>
+<div id="gallery" class="content" [class.webgl-active]="webglReady()">
   <app-header [title]="'archive'"></app-header>
 
   <div class="substance">

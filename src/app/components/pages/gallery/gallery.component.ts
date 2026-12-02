@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { PAGE_BACKGROUNDS } from '../../../config/page-backgrounds.config';
 import { HeaderComponent } from '../../global/header/header.component';
 import { FooterComponent } from '../../global/footer/footer.component';
+import { InteractiveBgComponent } from '../../global/interactive-bg/interactive-bg.component';
 
 interface ArchiveItem {
   tileClass: string;
@@ -17,11 +19,14 @@ interface ArchiveItem {
 
 @Component({
   selector: 'app-gallery',
-  imports: [HeaderComponent, FooterComponent],
+  imports: [HeaderComponent, FooterComponent, InteractiveBgComponent],
   templateUrl: './gallery.component.html',
   styleUrl: './gallery.component.scss',
 })
 export class GalleryComponent {
+  readonly bg = PAGE_BACKGROUNDS.archive;
+  readonly webglReady = signal<boolean>(false);
+
   modalOpen: boolean = false;
   items: ArchiveItem[] = [
     {

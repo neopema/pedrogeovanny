@@ -1,4 +1,11 @@
-<div id="bio" class="content">
+<app-interactive-bg
+  [effect]="bg.effect"
+  [imageSrc]="bg.imageSrc"
+  [thumbSrc]="bg.thumbSrc"
+  [focus]="bg.focus"
+  (webglReady)="webglReady.set($event)"
+/>
+<div id="bio" class="content" [class.webgl-active]="webglReady()">
   <app-header [title]="'bio'"></app-header>
   <div class="shell">
     <div class="substance font-roboto">
