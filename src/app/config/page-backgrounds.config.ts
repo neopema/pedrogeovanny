@@ -50,7 +50,7 @@ export const PAGE_BACKGROUNDS: Readonly<
   },
   music: {
     effect: 'solarized',
-    imageSrc: '/images/music_.webp',
+    imageSrc: '/images/wizard.jpg',
     focus: [0.5, 0.42],
   },
   games: {
