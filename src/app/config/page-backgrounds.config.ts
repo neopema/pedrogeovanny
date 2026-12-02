@@ -45,8 +45,9 @@ export const PAGE_BACKGROUNDS: Readonly<
   },
   bio: {
     effect: 'halftone',
-    imageSrc: '/images/bio.webp',
-    focus: [0.5, 0.52],
+    imageSrc: '/images/bio-portrait.webp',
+    thumbSrc: '/images/bio-portrait-mobile.webp',
+    focus: [0.35, 0.62],
   },
   music: {
     effect: 'solarized',

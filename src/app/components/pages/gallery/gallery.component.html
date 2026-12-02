@@ -8,43 +8,223 @@
 <div id="gallery" class="content" [class.webgl-active]="webglReady()">
   <app-header [title]="'archive'"></app-header>
 
-  <div class="substance">
-    <div class="archive">
-      @for (item of items; track item.tileClass; let i = $index) {
-      <div (click)="openModal(i)" [class]="item.tileClass">
-        <img
-          [src]="item.thumbSrc"
-          [alt]="item.title"
-          [attr.loading]="item.eager ? 'eager' : 'lazy'"
-          decoding="async"
-          [attr.width]="item.thumbWidth"
-          [attr.height]="item.thumbHeight"
-        />
+  <main class="substance" aria-label="Galería de archivo">
+    <button
+      type="button"
+      class="desktop-nav desktop-prev"
+      [disabled]="!canScrollLeft()"
+      (click)="scrollGallery(-1)"
+      aria-label="Desplazar galería a la izquierda"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5M11 6L5 12L11 18" />
+      </svg>
+    </button>
+
+    <div
+      #scrollTrack
+      class="archive-scroll"
+      role="region"
+      aria-label="Obras de archivo con desplazamiento horizontal"
+      tabindex="0"
+    >
+      <div class="archive">
+        @for (block of blocks(); track block.id) {
+        <div
+          class="mosaic-col"
+          [class.is-bento]="block.kind !== 'stack'"
+          [style.--col-w.rem]="block.widthRem"
+          [style.--col-w-sm.vw]="block.widthMobileVw"
+        >
+          @if (block.kind === 'stack') {
+            @for (cell of block.cells; track cell.item.id) {
+            <button
+              type="button"
+              class="archive-tile"
+              [style.flex-grow]="cell.flexGrow"
+              [attr.aria-label]="'Abrir ' + cell.item.title"
+              (pointerenter)="preloadFullImage(cell.item)"
+              (focus)="preloadFullImage(cell.item)"
+              (click)="openModal(cell.index)"
+            >
+              <img
+                [src]="cell.item.thumbSrc"
+                [alt]="cell.item.title"
+                loading="eager"
+                decoding="async"
+                [attr.width]="cell.item.thumbWidth"
+                [attr.height]="cell.item.thumbHeight"
+                draggable="false"
+              />
+            </button>
+            }
+          } @else if (block.kind === 'bento-bottom-split') {
+            <button
+              type="button"
+              class="archive-tile"
+              [style.flex-grow]="block.primaryGrow"
+              [attr.aria-label]="'Abrir ' + block.cells[0].item.title"
+              (pointerenter)="preloadFullImage(block.cells[0].item)"
+              (focus)="preloadFullImage(block.cells[0].item)"
+              (click)="openModal(block.cells[0].index)"
+            >
+              <img
+                [src]="block.cells[0].item.thumbSrc"
+                [alt]="block.cells[0].item.title"
+                loading="eager"
+                decoding="async"
+                [attr.width]="block.cells[0].item.thumbWidth"
+                [attr.height]="block.cells[0].item.thumbHeight"
+                draggable="false"
+              />
+            </button>
+            <div class="bento-row" [style.flex-grow]="block.secondaryGrow">
+              @for (cell of block.cells.slice(1); track cell.item.id) {
+              <button
+                type="button"
+                class="archive-tile"
+                [style.flex-grow]="cell.flexGrow"
+                [attr.aria-label]="'Abrir ' + cell.item.title"
+                (pointerenter)="preloadFullImage(cell.item)"
+                (focus)="preloadFullImage(cell.item)"
+                (click)="openModal(cell.index)"
+              >
+                <img
+                  [src]="cell.item.thumbSrc"
+                  [alt]="cell.item.title"
+                  loading="eager"
+                  decoding="async"
+                  [attr.width]="cell.item.thumbWidth"
+                  [attr.height]="cell.item.thumbHeight"
+                  draggable="false"
+                />
+              </button>
+              }
+            </div>
+          } @else {
+            <div class="bento-row" [style.flex-grow]="block.secondaryGrow">
+              @for (cell of block.cells.slice(0, 2); track cell.item.id) {
+              <button
+                type="button"
+                class="archive-tile"
+                [style.flex-grow]="cell.flexGrow"
+                [attr.aria-label]="'Abrir ' + cell.item.title"
+                (pointerenter)="preloadFullImage(cell.item)"
+                (focus)="preloadFullImage(cell.item)"
+                (click)="openModal(cell.index)"
+              >
+                <img
+                  [src]="cell.item.thumbSrc"
+                  [alt]="cell.item.title"
+                  loading="eager"
+                  decoding="async"
+                  [attr.width]="cell.item.thumbWidth"
+                  [attr.height]="cell.item.thumbHeight"
+                  draggable="false"
+                />
+              </button>
+              }
+            </div>
+            <button
+              type="button"
+              class="archive-tile"
+              [style.flex-grow]="block.primaryGrow"
+              [attr.aria-label]="'Abrir ' + block.cells[2].item.title"
+              (pointerenter)="preloadFullImage(block.cells[2].item)"
+              (focus)="preloadFullImage(block.cells[2].item)"
+              (click)="openModal(block.cells[2].index)"
+            >
+              <img
+                [src]="block.cells[2].item.thumbSrc"
+                [alt]="block.cells[2].item.title"
+                loading="eager"
+                decoding="async"
+                [attr.width]="block.cells[2].item.thumbWidth"
+                [attr.height]="block.cells[2].item.thumbHeight"
+                draggable="false"
+              />
+            </button>
+          }
+        </div>
+        }
       </div>
-      }
     </div>
-  </div>
+
+    <button
+      type="button"
+      class="desktop-nav desktop-next"
+      [disabled]="!canScrollRight()"
+      (click)="scrollGallery(1)"
+      aria-label="Desplazar galería a la derecha"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12H19M13 6L19 12L13 18" />
+      </svg>
+    </button>
+  </main>
 
   <app-footer [current]="'archive'"></app-footer>
 </div>
 
-<div class="modal" [class.hidden]="!modalOpen">
+@if (activeItem(); as item) {
+<div
+  class="modal"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="item.title"
+  (click)="onBackdropClick($event)"
+>
   <div class="modal-grid">
-    <div class="title font-roboto">
-      <h2>{{ current_modal[0] }}</h2>
-      <a (click)="closeModal()">cerrar</a>
+    <div class="modal-header font-roboto">
+      <div class="modal-heading">
+        <span class="modal-counter">{{ activeCounter() }}</span>
+        <h2>{{ item.title }}</h2>
+      </div>
+      <button
+        type="button"
+        class="modal-close"
+        (click)="closeModal()"
+        aria-label="Cerrar vista previa"
+      >
+        cerrar
+      </button>
     </div>
-    <div class="image">
-      @if (modalOpen && current_modal[2]) {
-      <img
-        [src]="current_modal[2]"
-        [alt]="current_modal[0]"
-        decoding="async"
-        [attr.width]="currentDimensions[0]"
-        [attr.height]="currentDimensions[1]"
-      />
-      }
+
+    <div class="modal-stage">
+      <button
+        type="button"
+        class="stage-nav stage-prev"
+        (click)="prevModal()"
+        aria-label="Imagen anterior"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M11 6L5 12L11 18" />
+        </svg>
+      </button>
+
+      <div class="image-frame">
+        <img
+          [src]="item.fullSrc"
+          [alt]="item.title"
+          decoding="async"
+          [attr.width]="item.fullWidth"
+          [attr.height]="item.fullHeight"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="stage-nav stage-next"
+        (click)="nextModal()"
+        aria-label="Siguiente imagen"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12H19M13 6L19 12L13 18" />
+        </svg>
+      </button>
     </div>
-    <div class="desc font-roboto">{{ current_modal[1] }}</div>
+
+    <p class="desc font-roboto">{{ item.desc }}</p>
   </div>
 </div>
+}

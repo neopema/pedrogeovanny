@@ -7,53 +7,48 @@
 />
 <div id="bio" class="content" [class.webgl-active]="webglReady()">
   <app-header [title]="'bio'"></app-header>
-  <div class="shell">
-    <div class="substance font-roboto">
+  <main class="shell">
+    <section class="substance font-roboto" aria-label="Biography">
       <div class="main_text text">
+        <p class="bio-lead">artist, ingeenier, musician, dev</p>
         <p>
-          artist, ingeenier, musician, dev
-          <br />
-          <br />
           for over a decade, I have created digital experiences and solutions
           based on the web, software, music, animation and digital art.
-          <br />
-          <br />
+        </p>
+        <p>
           one of my earliest memories is of me as a child making paper
           characters to interpret a story, and from that moment on I have never
           stopped being passionate about transmitting ideas through art,
           literature, technology and any other additive that life provides in
           any combination I can imagine.
-          <br />
-          <br />
+        </p>
+        <p>
           as a specialist in videogame development (university) and artificial
           intelligence (master's degree) I have not only worked on software
           systems but I have also developed animation, musical and web projects.
-          <br />
-          <br />
+        </p>
+        <p>
           I am currently developing my first independent videogame, I invite you
-          to visit the <a href="/games">'games'</a> section if you are
-          interested in knowing more about it
-          <br />
-          <br />
+          to visit the <a href="/games" class="bio-link">'games'</a> section if
+          you are interested in knowing more about it
+        </p>
+        <p>
           if you are interested in any kind of collaboration you can contact me
           via email at
-          <br />
-          <br />
-          <a href="mailto:hello@pedrogeovanny.com"
+        </p>
+        <p class="bio-contact">
+          <a href="mailto:hello@pedrogeovanny.com" class="bio-email"
             >hello&#64;pedrogeovanny.com</a
           >
-          <!-- <br />
-          <a href="mailto:work@pedrogeovanny.com">work&#64;pedrogeovanny.com</a> -->
         </p>
       </div>
-      <div class="main_img"></div>
-      <div class="a"></div>
-      <div class="b"></div>
-      <div class="c"></div>
-      <div class="d"></div>
-      <div class="e"></div>
-    </div>
-  </div>
+      <div class="a" aria-hidden="true"></div>
+      <div class="b" aria-hidden="true"></div>
+      <div class="c" aria-hidden="true"></div>
+      <div class="d" aria-hidden="true"></div>
+      <div class="e" aria-hidden="true"></div>
+    </section>
+  </main>
 
   <app-footer [current]="'bio'"></app-footer>
 </div>
