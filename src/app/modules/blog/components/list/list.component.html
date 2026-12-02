@@ -20,143 +20,145 @@
 
   <main class="blog-main">
     @if (availableTags().length > 0) {
-    <section class="blog-toolbar" aria-label="Filtrar por etiqueta">
-      <div class="tag-tabs" role="tablist" aria-label="Filtrar por tema">
-        <button
-          type="button"
-          class="tag-tab"
-          [class.active]="activeTag() === 'all'"
-          (click)="selectTag('all')"
-        >
-          Todos
-        </button>
-        @for (tag of availableTags(); track tag) {
-        <button
-          type="button"
-          class="tag-tab"
-          [class.active]="activeTag() === tag"
-          (click)="selectTag(tag)"
-        >
-          {{ tag }}
-        </button>
-        }
-      </div>
-    </section>
+      <section class="blog-toolbar" aria-label="Filtrar por etiqueta">
+        <div class="tag-tabs" role="tablist" aria-label="Filtrar por tema">
+          <button
+            type="button"
+            class="tag-tab"
+            [class.active]="activeTag() === 'all'"
+            (click)="selectTag('all')"
+          >
+            Todos
+          </button>
+          @for (tag of availableTags(); track tag) {
+            <button
+              type="button"
+              class="tag-tab"
+              [class.active]="activeTag() === tag"
+              (click)="selectTag(tag)"
+            >
+              {{ tag }}
+            </button>
+          }
+        </div>
+      </section>
     }
 
     @if (loading()) {
-    <div class="blog-state" role="status">
-      <p>Cargando archivos Markdown...</p>
-    </div>
+      <div class="blog-state" role="status">
+        <p>Cargando archivos Markdown...</p>
+      </div>
     } @else if (errorMessage()) {
-    <div class="blog-state" role="alert">
-      <p>{{ errorMessage() }}</p>
-      <button type="button" class="action-btn" (click)="loadPosts()">
-        Reintentar
-      </button>
-    </div>
+      <div class="blog-state" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="action-btn" (click)="loadPosts()">
+          Reintentar
+        </button>
+      </div>
     } @else if (filteredArticles().length === 0) {
-    <div class="blog-state">
-      <p>No hay artículos para esta etiqueta.</p>
-      @if (activeTag() !== 'all') {
-      <button type="button" class="action-btn" (click)="selectTag('all')">
-        Ver todos
-      </button>
-      }
-    </div>
+      <div class="blog-state">
+        <p>Está algo solo por aquí...</p>
+        @if (activeTag() !== "all") {
+          <button type="button" class="action-btn" (click)="selectTag('all')">
+            Ver todos
+          </button>
+        }
+      </div>
     } @else {
       @if (featuredArticle(); as lead) {
-      <article
-        class="featured-card"
-        [style.--post-accent]="lead.accent || '#c5172e'"
-      >
-        <a [routerLink]="['/blog', lead.slug]" class="featured-media">
-          @if (lead.image) {
-          <img
-            [src]="lead.image"
-            [alt]="lead.title"
-            loading="eager"
-            decoding="async"
-            referrerpolicy="no-referrer"
-          />
-          } @else {
-          <div class="media-fallback">
-            <span>{{ lead.title }}</span>
-          </div>
-          }
-        </a>
-
-        <div class="featured-body">
-          <div class="post-meta">
-            <span>{{ formatShortDate(lead.createdAt) }}</span>
-            <span aria-hidden="true">·</span>
-            <span class="tabular">{{ lead.readTime }} min de lectura</span>
-            @if (lead.tags.length > 0) {
-            <span aria-hidden="true">·</span>
-            <span>{{ lead.tags.join(' / ') }}</span>
-            }
-          </div>
-
-          <h2>
-            <a [routerLink]="['/blog', lead.slug]">{{ lead.title }}</a>
-          </h2>
-
-          <p class="summary">{{ lead.summary }}</p>
-
-          <a [routerLink]="['/blog', lead.slug]" class="read-link">
-            Leer artículo completo →
-          </a>
-        </div>
-      </article>
-      }
-
-      @if (gridArticles().length > 0) {
-      <section class="articles-grid" aria-label="Artículos">
-        @for (article of gridArticles(); track article.slug; let i = $index) {
         <article
-          class="post-card"
-          [style.--post-accent]="article.accent || '#c5172e'"
+          class="featured-card"
+          [style.--post-accent]="lead.accent || '#c5172e'"
         >
-          <a [routerLink]="['/blog', article.slug]" class="card-media">
-            @if (article.image) {
-            <img
-              [src]="article.image"
-              [alt]="article.title"
-              [attr.loading]="i > 2 ? 'lazy' : 'eager'"
-              decoding="async"
-              referrerpolicy="no-referrer"
-            />
+          <a [routerLink]="['/blog', lead.slug]" class="featured-media">
+            @if (lead.image) {
+              <img
+                [src]="lead.image"
+                [alt]="lead.title"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
             } @else {
-            <div class="media-fallback">
-              <span>{{ article.title }}</span>
-            </div>
+              <div class="media-fallback">
+                <span>{{ lead.title }}</span>
+              </div>
             }
           </a>
 
-          <div class="card-body">
+          <div class="featured-body">
             <div class="post-meta">
-              <span>{{ formatShortDate(article.createdAt) }}</span>
+              <span>{{ formatShortDate(lead.createdAt) }}</span>
               <span aria-hidden="true">·</span>
-              <span class="tabular">{{ article.readTime }} min</span>
-              @if (article.tags.length > 0) {
-              <span aria-hidden="true">·</span>
-              <span>{{ article.tags[0] }}</span>
+              <span class="tabular">{{ lead.readTime }} min de lectura</span>
+              @if (lead.tags.length > 0) {
+                <span aria-hidden="true">·</span>
+                <span>{{ lead.tags.join(" / ") }}</span>
               }
             </div>
 
-            <h3>
-              <a [routerLink]="['/blog', article.slug]">{{ article.title }}</a>
-            </h3>
+            <h2>
+              <a [routerLink]="['/blog', lead.slug]">{{ lead.title }}</a>
+            </h2>
 
-            <p class="summary">{{ article.summary }}</p>
+            <p class="summary">{{ lead.summary }}</p>
 
-            <a [routerLink]="['/blog', article.slug]" class="read-link">
-              Leer →
+            <a [routerLink]="['/blog', lead.slug]" class="read-link">
+              Leer artículo completo →
             </a>
           </div>
         </article>
-        }
-      </section>
+      }
+
+      @if (gridArticles().length > 0) {
+        <section class="articles-grid" aria-label="Artículos">
+          @for (article of gridArticles(); track article.slug; let i = $index) {
+            <article
+              class="post-card"
+              [style.--post-accent]="article.accent || '#c5172e'"
+            >
+              <a [routerLink]="['/blog', article.slug]" class="card-media">
+                @if (article.image) {
+                  <img
+                    [src]="article.image"
+                    [alt]="article.title"
+                    [attr.loading]="i > 2 ? 'lazy' : 'eager'"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                  />
+                } @else {
+                  <div class="media-fallback">
+                    <span>{{ article.title }}</span>
+                  </div>
+                }
+              </a>
+
+              <div class="card-body">
+                <div class="post-meta">
+                  <span>{{ formatShortDate(article.createdAt) }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="tabular">{{ article.readTime }} min</span>
+                  @if (article.tags.length > 0) {
+                    <span aria-hidden="true">·</span>
+                    <span>{{ article.tags[0] }}</span>
+                  }
+                </div>
+
+                <h3>
+                  <a [routerLink]="['/blog', article.slug]">{{
+                    article.title
+                  }}</a>
+                </h3>
+
+                <p class="summary">{{ article.summary }}</p>
+
+                <a [routerLink]="['/blog', article.slug]" class="read-link">
+                  Leer →
+                </a>
+              </div>
+            </article>
+          }
+        </section>
       }
     }
   </main>
