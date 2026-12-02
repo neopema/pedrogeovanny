@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-footer',
@@ -6,8 +6,9 @@ import { Component, Input, OnInit } from '@angular/core';
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',
 })
-export class FooterComponent implements OnInit {
+export class FooterComponent implements OnInit, OnChanges {
   @Input() current: string = '';
+  @Input() lightText: boolean = false;
 
   routes: string[][] = [
     ['bio', '/bio'],
@@ -24,14 +25,14 @@ export class FooterComponent implements OnInit {
   icon_color: string = '#ffffff';
 
   background: boolean = false;
+  private isArticleMode = false;
 
   ngOnInit(): void {
-    console.log(this.current);
     if (this.current === 'article') {
-      this.dark = true;
+      this.isArticleMode = true;
       this.current = 'blog';
-      this.icon_color = '#000000';
     }
+    this.syncTheme();
     this.routes = this.routes.filter((route) => route[0] !== this.current);
 
     this.links[0][0] = this.routes[0];
@@ -42,7 +43,16 @@ export class FooterComponent implements OnInit {
     if (this.current === 'games (arinu)') {
       this.background = true;
     }
+  }
 
-    console.log(this.background);
+  ngOnChanges(): void {
+    this.syncTheme();
+  }
+
+  private syncTheme(): void {
+    if (this.isArticleMode) {
+      this.dark = !this.lightText;
+      this.icon_color = this.lightText ? '#ffffff' : '#000000';
+    }
   }
 }

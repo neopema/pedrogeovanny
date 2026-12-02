@@ -1,275 +1,96 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  PLATFORM_ID,
+  ViewEncapsulation,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { TocHeading, renderRichMarkdown } from '../../utils/markdown-parser';
+
+export interface ZoomImagePayload {
+  src: string;
+  alt: string;
+  caption?: string;
+}
 
 @Component({
   selector: 'app-formatter',
   imports: [],
   templateUrl: './formatter.component.html',
   styleUrl: './formatter.component.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormatterComponent {
-  @Input() content: string = '';
+  readonly content = input<string>('');
+  readonly theme = input<'light' | 'dark'>('light');
+  readonly accent = input<string>('#c5172e');
 
-  formattedContent: string[][][] = [];
+  readonly headingsChange = output<TocHeading[]>();
+  readonly metricsChange = output<{ wordCount: number; readTime: number }>();
+  readonly imageZoom = output<ZoomImagePayload>();
 
-  l_text: boolean = false;
-  l_url: boolean = false;
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly platformId = inject(PLATFORM_ID);
 
-  img_src: boolean = false;
-  img_alt: boolean = false;
-  img_sub: boolean = false;
+  private readonly compiled = computed(() => renderRichMarkdown(this.content()));
 
-  ngOnInit(): void {
-    console.log('Content to format:', this.content);
-    this.formatContent();
-    console.log('Formatted content:', this.formattedContent);
+  readonly safeHtml = computed<SafeHtml>(() =>
+    this.sanitizer.bypassSecurityTrustHtml(this.compiled().html)
+  );
+
+  constructor() {
+    effect(() => {
+      const result = this.compiled();
+      this.headingsChange.emit(result.headings);
+      this.metricsChange.emit({
+        wordCount: result.wordCount,
+        readTime: result.readTime,
+      });
+    });
   }
 
-  formatContent(): void {
-    this.content = this.content.replace(/\n/g, ' ');
-    let text_words = this.content.split(' ');
-    const len = text_words.length;
-    let i = 0;
-    let current_link: string[] = [];
-    let current_img: string[] = [];
-    let bold = false;
-    let link = false;
-    let title = false;
-    let subtitle = false;
-    let img = false;
+  onProseClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
 
-    console.log('Text words:', text_words);
-
-    let current_paragraph: string[][] = [];
-    let current_text: string = '';
-    for (const word of text_words) {
-      i++;
-      if (word === '--new-paragraph') {
-        current_paragraph.push(['text', current_text.trim()]);
-        this.formattedContent.push(current_paragraph);
-        current_paragraph = [];
-        current_text = '';
-        continue;
+    const copyBtn = target.closest('.md-copy-btn') as HTMLButtonElement | null;
+    if (copyBtn) {
+      const codeEl = copyBtn
+        .closest('.md-code-wrap')
+        ?.querySelector('pre code');
+      const codeText = codeEl?.textContent ?? '';
+      if (
+        isPlatformBrowser(this.platformId) &&
+        navigator.clipboard &&
+        codeText
+      ) {
+        navigator.clipboard.writeText(codeText).then(() => {
+          copyBtn.textContent = 'Copiado';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copiar';
+          }, 1500);
+        });
       }
-
-      if (word === '--line-jump') {
-        if (current_text != '') {
-          current_paragraph.push(['text', current_text.trim()]);
-          current_text = '';
-        }
-        current_paragraph.push(['br']);
-        continue;
-      }
-
-      if (word == '--link') {
-        console.log('Link detected');
-        link = true;
-        if (current_text != '') {
-          current_paragraph.push(['text', current_text.trim()]);
-          current_text = '';
-        }
-        continue;
-      }
-
-      if (link) {
-        if (word == '--end-link') {
-          link = false;
-          current_paragraph.push(current_link);
-          current_link = [];
-          if (i === len) {
-            this.formattedContent.push(current_paragraph);
-          }
-          continue;
-        }
-        current_link = this.manageLink(word, current_link);
-        continue;
-      }
-
-      if (word == '--bold') {
-        bold = true;
-        if (current_text != '') {
-          current_paragraph.push(['text', current_text.trim()]);
-          current_text = '';
-        }
-        continue;
-      }
-
-      if (bold) {
-        if (word == '--end-bold') {
-          bold = false;
-          current_text = current_text.replace(/\s+$/, ''); // Remove trailing spaces
-          current_paragraph.push(['bold', current_text.trim()]);
-          current_text = '';
-          if (i === len) {
-            this.formattedContent.push(current_paragraph);
-          }
-          continue;
-        }
-        current_text += word + ' ';
-        continue;
-      }
-
-      if (word == '--title') {
-        title = true;
-        if (current_text != '') {
-          current_paragraph.push(['text', current_text.trim()]);
-          current_text = '';
-        }
-        continue;
-      }
-
-      if (title) {
-        if (word == '--end-title') {
-          title = false;
-          current_text = current_text.replace(/\s+$/, ''); // Remove trailing spaces
-          current_paragraph.push(['title', current_text.trim()]);
-          current_text = '';
-          if (i === len) {
-            this.formattedContent.push(current_paragraph);
-          }
-          continue;
-        }
-        current_text += word + ' ';
-        continue;
-      }
-
-      if (word == '--subtitle') {
-        subtitle = true;
-        if (current_text != '') {
-          current_paragraph.push(['text', current_text.trim()]);
-          current_text = '';
-        }
-        continue;
-      }
-
-      if (subtitle) {
-        if (word == '--end-subtitle') {
-          subtitle = false;
-          current_text = current_text.replace(/\s+$/, ''); // Remove trailing spaces
-          current_paragraph.push(['subtitle', current_text.trim()]);
-          current_text = '';
-          if (i === len) {
-            this.formattedContent.push(current_paragraph);
-          }
-          continue;
-        }
-        current_text += word + ' ';
-        continue;
-      }
-
-      if (word == '--img') {
-        img = true;
-        if (current_text != '') {
-          current_paragraph.push(['text', current_text.trim()]);
-          current_text = '';
-        }
-        continue;
-      }
-
-      if (img) {
-        if (word == '--end-img') {
-          img = false;
-          current_paragraph.push(current_img);
-          current_img = [];
-          if (i === len) {
-            this.formattedContent.push(current_paragraph);
-          }
-          continue;
-        }
-        current_img = this.manageImg(word, current_img);
-        continue;
-      }
-
-      current_text += word + ' ';
-
-      if (i === len) {
-        if (current_text != '') {
-          current_paragraph.push(['text', current_text.trim()]);
-          this.formattedContent.push(current_paragraph);
-        } else {
-          this.formattedContent.push(current_paragraph);
-        }
-      }
-    }
-  }
-
-  manageImg(word: string, current: string[]): string[] {
-    if (word == '-end-src') {
-      this.img_src = false;
+      return;
     }
 
-    if (word == '-end-img-sub') {
-      this.img_sub = false;
-      current[2] = current[2].replace(/\s+$/, '');
-      current[2] = current[2].trim();
+    const img = target.closest(
+      'img[data-zoomable="true"]'
+    ) as HTMLImageElement | null;
+    if (img) {
+      const figcaption = img.closest('figure')?.querySelector('figcaption');
+      this.imageZoom.emit({
+        src: img.currentSrc || img.src,
+        alt: img.alt || 'Imagen del artículo',
+        caption: figcaption?.textContent?.trim() || undefined,
+      });
     }
-
-    if (word == '-end-img-alt') {
-      this.img_alt = false;
-      current[3] = current[3].replace(/\s+$/, '');
-      current[3] = current[3].trim();
-    }
-
-    if (word == '-src') {
-      this.img_src = true;
-      current = ['img', '', '', ''];
-      return current;
-    }
-
-    if (word == '-img-sub') {
-      this.img_sub = true;
-      return current;
-    }
-
-    if (word == '-img-alt') {
-      this.img_alt = true;
-      return current;
-    }
-
-    if (this.img_sub) {
-      current[2] += word + ' ';
-    }
-
-    if (this.img_src) {
-      current[1] += word;
-    }
-
-    if (this.img_alt) {
-      current[3] += word + ' ';
-    }
-
-    return current;
-  }
-
-  manageLink(word: string, current: string[]): string[] {
-    let link_text = '';
-
-    if (word == '-end-link-href') {
-      this.l_url = false;
-    }
-    if (word == '-end-link-text') {
-      this.l_text = false;
-      link_text = current[1];
-      link_text = link_text.replace(/\s+$/, '');
-      current[1] = link_text.trim();
-    }
-
-    if (word == '-link-text') {
-      this.l_text = true;
-      current = ['link', '', ''];
-      return current;
-    }
-    if (word == '-link-href') {
-      this.l_url = true;
-      return current;
-    }
-
-    if (this.l_url) {
-      current[2] += word;
-    }
-    if (this.l_text) {
-      current[1] += word + ' ';
-    }
-
-    return current;
   }
 }

@@ -1,32 +1,223 @@
-<div id="article" class="content">
-  <app-header [title]="''"></app-header>
+<app-life-bg
+  [theme]="readingTheme()"
+  [showGrid]="true"
+  [paused]="lifePaused()"
+  [reseedTrigger]="lifeReseed()"
+  [clearTrigger]="lifeClear()"
+/>
 
-  <div class="substance">
-    @if(article){
-    <div id="body">
-      <h1>{{ article.title }}</h1>
-      <h4>{{ article.summary }}</h4>
-      <img
-        [src]="article.image"
-        alt="{{ article.title }}"
-        class="article-image"
-        decoding="async"
-      />
-      <!-- <p [innerHTML]="article.content"></p> -->
-      <app-formatter [content]="article.content"></app-formatter>
+<app-life-controls
+  [theme]="readingTheme()"
+  [paused]="lifePaused()"
+  [showReadingControls]="true"
+  (toggleTheme)="toggleTheme()"
+  (fontDecrease)="adjustFontSize(-0.06)"
+  (fontIncrease)="adjustFontSize(0.06)"
+  (togglePause)="toggleLife()"
+  (reseed)="reseedLife()"
+  (clear)="clearLife()"
+/>
 
-      <h5>Publicado el {{ postDate }}</h5>
+<div
+  #articleShell
+  id="article"
+  class="article-shell"
+  [class.theme-dark]="readingTheme() === 'dark'"
+  [style.--article-accent]="article()?.accent || '#c5172e'"
+  (scroll)="onScroll()"
+>
+  <div
+    class="reading-progress"
+    [style.width.%]="readProgress()"
+    aria-hidden="true"
+  ></div>
+
+  <app-header [title]="''" [lightText]="readingTheme() === 'dark'"></app-header>
+
+  <main class="article-stage">
+    @if (article(); as post) {
+    <div class="article-layout">
+      <article class="article-paper">
+        <header class="article-header">
+          <div class="article-meta">
+            <span>{{ formattedDate() }}</span>
+            <span aria-hidden="true">·</span>
+            <span class="tabular">{{ readTime() }} min de lectura</span>
+            @if (wordCount() > 0) {
+            <span aria-hidden="true">·</span>
+            <span class="tabular">{{ wordCount() }} palabras</span>
+            }
+            @if (post.tags.length > 0) {
+            <span aria-hidden="true">·</span>
+            <span>{{ post.tags.join(' / ') }}</span>
+            }
+          </div>
+
+          <h1>{{ post.title }}</h1>
+
+          @if (post.summary) {
+          <p class="standfirst">{{ post.summary }}</p>
+          }
+
+          @if (post.image) {
+          <figure class="cover-figure">
+            <img
+              [src]="post.image"
+              [alt]="post.title"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              (click)="openLightbox({ src: post.image, alt: post.title })"
+            />
+          </figure>
+          }
+        </header>
+
+        @if (headings().length > 1) {
+        <div class="mobile-toc">
+          <button
+            type="button"
+            class="mobile-toc-toggle"
+            [attr.aria-expanded]="mobileTocOpen()"
+            (click)="toggleMobileToc()"
+          >
+            <span>Contenido del artículo ({{ headings().length }})</span>
+            <span>{{ mobileTocOpen() ? '−' : '+' }}</span>
+          </button>
+          @if (mobileTocOpen()) {
+          <nav class="toc-list" aria-label="Índice del artículo">
+            @for (h of headings(); track h.id) {
+            <button
+              type="button"
+              class="toc-link"
+              [class.sub]="h.level === 3"
+              (click)="scrollToHeading(h.id)"
+            >
+              {{ h.text }}
+            </button>
+            }
+          </nav>
+          }
+        </div>
+        }
+
+        <div
+          class="article-body"
+          [style.font-size.rem]="fontSizeRem()"
+        >
+          <app-formatter
+            [content]="post.content"
+            [theme]="readingTheme()"
+            [accent]="post.accent || '#c5172e'"
+            (headingsChange)="onHeadingsChange($event)"
+            (metricsChange)="onMetricsChange($event)"
+            (imageZoom)="openLightbox($event)"
+          ></app-formatter>
+        </div>
+
+        <footer class="article-colophon">
+          <div class="colophon-info">
+            <span>Publicado el {{ formattedDate() }}</span>
+          </div>
+
+          @if (adjacentPosts().prev || adjacentPosts().next) {
+          <nav class="adjacent-nav" aria-label="Artículos relacionados">
+            @if (adjacentPosts().prev; as prev) {
+            <a [routerLink]="['/blog', prev.slug]" class="adj-card">
+              <span class="adj-dir">← Artículo anterior</span>
+              <span class="adj-title">{{ prev.title }}</span>
+            </a>
+            } @else {
+            <div></div>
+            }
+
+            @if (adjacentPosts().next; as next) {
+            <a [routerLink]="['/blog', next.slug]" class="adj-card adj-right">
+              <span class="adj-dir">Siguiente artículo →</span>
+              <span class="adj-title">{{ next.title }}</span>
+            </a>
+            }
+          </nav>
+          }
+        </footer>
+      </article>
+
+      @if (headings().length > 1) {
+      <aside class="desktop-toc" aria-label="Índice del artículo">
+        <div class="toc-card">
+          <div class="toc-title">Contenido</div>
+          <nav class="toc-list">
+            @for (h of headings(); track h.id) {
+            <button
+              type="button"
+              class="toc-link"
+              [class.sub]="h.level === 3"
+              (click)="scrollToHeading(h.id)"
+            >
+              {{ h.text }}
+            </button>
+            }
+          </nav>
+          <div class="toc-progress tabular">Lectura: {{ readProgress() }}%</div>
+        </div>
+      </aside>
+      }
     </div>
-    } @else if (article === undefined && nullArticle) {
-    <div>
-      <p>¡Artículo no encontrado!</p>
+    } @else if (loading()) {
+    <div class="article-state">
+      <p>Cargando artículo...</p>
     </div>
-    } @else {
-    <div>
-      <p>Cargando...</p>
+    } @else if (notFound()) {
+    <div class="article-state">
+      <h2>Artículo no encontrado</h2>
+      <p>No existe un archivo Markdown para esta ruta.</p>
+      <a routerLink="/blog" class="back-btn">← Volver al blog</a>
     </div>
     }
-  </div>
+  </main>
 
-  <app-footer [current]="'article'"></app-footer>
+  <app-footer
+    [current]="'article'"
+    [lightText]="readingTheme() === 'dark'"
+  ></app-footer>
 </div>
+
+@if (lightboxImage(); as img) {
+<div
+  class="modal"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="img.alt"
+  (click)="onLightboxBackdropClick($event)"
+>
+  <div class="modal-grid">
+    <div class="modal-header font-roboto">
+      <div class="modal-heading">
+        <h2>{{ img.alt }}</h2>
+      </div>
+      <button
+        type="button"
+        class="modal-close"
+        (click)="closeLightbox()"
+        aria-label="Cerrar vista previa"
+      >
+        cerrar
+      </button>
+    </div>
+
+    <div class="modal-stage">
+      <div class="image-frame" (click)="onLightboxBackdropClick($event)">
+        <img
+          [src]="img.src"
+          [alt]="img.alt"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+    </div>
+
+    @if (img.caption) {
+    <p class="desc font-roboto">{{ img.caption }}</p>
+    }
+  </div>
+</div>
+}

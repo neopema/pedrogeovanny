@@ -1,96 +1,466 @@
-@if(current_password != master_password){
-<input type="text" [(ngModel)]="current_password" />
-} @else if(current_password == master_password){
-<form [formGroup]="articleForm" (ngSubmit)="onSubmit()">
-  <pre>{{ articleForm.value | json }}</pre>
-  <button (click)="addLink()">Añadir link</button>
-  <button (click)="addBold()">Bold</button>
-  <button (click)="addJump()">line jump</button>
-  <button (click)="addParagraph()">new paragraph</button>
-  <button (click)="addTitle()">title</button>
-  <button (click)="addSubtitle()">subtitle</button>
-  <button (click)="addImage()">image</button>
-  <div>
-    <label for="title">Título</label>
-    <input id="title" formControlName="title" />
-    <div
-      *ngIf="
-        articleForm.get('title')?.invalid &&
-        (articleForm.get('title')?.dirty || articleForm.get('title')?.touched)
-      "
-    >
-      <small *ngIf="articleForm.get('title')?.errors?.['required']"
-        >El título es obligatorio</small
+<app-life-bg [theme]="'dark'" />
+
+<div class="editor-shell">
+  <app-header [title]="'editor'"></app-header>
+
+  <main class="editor-main">
+    @if (!unlocked()) {
+    <section class="auth-card" aria-label="Acceso al editor">
+      <h1>Acceso al editor Markdown</h1>
+      <p>
+        Introduce la contraseña para crear o editar archivos <code>.md</code> en
+        <code>public/posts/</code>.
+      </p>
+
+      <form class="auth-form" [formGroup]="authForm" (ngSubmit)="unlockEditor($event)">
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Contraseña..."
+          aria-label="Contraseña del editor"
+          autocomplete="current-password"
+        />
+        <button type="submit" class="primary-btn">Entrar</button>
+      </form>
+
+      @if (authError()) {
+      <p class="auth-error" role="alert">Contraseña incorrecta.</p>
+      }
+    </section>
+    } @else {
+    <div class="editor-workspace">
+      <div class="workspace-top">
+        <div class="workspace-title">
+          <h2>{{ isEditMode() ? 'Editando post .md' : 'Nuevo post .md' }}</h2>
+          <span class="stats tabular">
+            {{ stats().wordCount }} palabras · {{ stats().readTime }} min lectura
+          </span>
+        </div>
+
+        <div class="workspace-actions">
+          <select
+            class="post-select"
+            [value]="originalSlug() || ''"
+            (change)="onSelectPostToEdit($event)"
+            aria-label="Seleccionar post existente para editar"
+          >
+            <option value="">+ Nuevo archivo .md</option>
+            @for (item of existingPosts(); track item.slug) {
+            <option [value]="item.slug">{{ item.slug }}.md</option>
+            }
+          </select>
+
+          @if (isEditMode() && originalSlug(); as slugToDelete) {
+            @if (confirmDeleteSlug() === slugToDelete) {
+            <div class="delete-confirm">
+              <button
+                type="button"
+                class="danger-btn"
+                (click)="confirmDelete(slugToDelete)"
+              >
+                Confirmar borrado
+              </button>
+              <button type="button" class="ghost-btn" (click)="cancelDelete()">
+                Cancelar
+              </button>
+            </div>
+            } @else {
+            <button
+              type="button"
+              class="ghost-btn"
+              (click)="requestDelete(slugToDelete)"
+            >
+              Eliminar .md
+            </button>
+            }
+          }
+
+          <div class="mode-switch" role="group" aria-label="Modo de vista">
+            <button
+              type="button"
+              [class.active]="viewMode() === 'editor'"
+              (click)="viewMode.set('editor')"
+            >
+              Editor
+            </button>
+            <button
+              type="button"
+              [class.active]="viewMode() === 'split'"
+              (click)="viewMode.set('split')"
+            >
+              Dividido
+            </button>
+            <button
+              type="button"
+              [class.active]="viewMode() === 'preview'"
+              (click)="viewMode.set('preview')"
+            >
+              Vista previa
+            </button>
+          </div>
+        </div>
+      </div>
+
+      @if (statusMessage(); as msg) {
+      <div
+        class="status-banner"
+        [class.error]="msg.type === 'error'"
+        role="status"
       >
-      <small *ngIf="articleForm.get('title')?.errors?.['minlength']"
-        >Debe tener al menos 3 caracteres</small
-      >
+        <span>{{ msg.text }}</span>
+        @if (msg.slug) {
+        <a [routerLink]="['/blog', msg.slug]" class="status-link">
+          Ver artículo →
+        </a>
+        }
+      </div>
+      }
+
+      <form [formGroup]="articleForm" (ngSubmit)="onSubmit()" class="editor-form">
+        <section class="meta-grid" aria-label="Metadatos del artículo">
+          <div class="field">
+            <label for="post-title">Título</label>
+            <input
+              id="post-title"
+              type="text"
+              formControlName="title"
+              placeholder="Título del artículo"
+            />
+          </div>
+
+          <div class="field">
+            <label for="post-slug">Archivo / Slug (.md)</label>
+            <input
+              id="post-slug"
+              type="text"
+              formControlName="slug"
+              (input)="onSlugInput()"
+              placeholder="mi-nuevo-articulo"
+            />
+          </div>
+
+          <div class="field field-wide">
+            <label for="post-summary">Resumen / Bajada editorial</label>
+            <input
+              id="post-summary"
+              type="text"
+              formControlName="summary"
+              placeholder="Una descripción breve para la tarjeta y encabezado"
+            />
+          </div>
+
+          <div class="field">
+            <label for="post-tags">Etiquetas (separadas por coma)</label>
+            <input
+              id="post-tags"
+              type="text"
+              formControlName="tags"
+              placeholder="gamedev, shaders, música"
+            />
+          </div>
+
+          <div class="field">
+            <label for="post-cover">Portada (URL o archivo del proyecto)</label>
+            <div class="cover-input-row">
+              <input
+                id="post-cover"
+                type="text"
+                formControlName="image"
+                placeholder="/images/_blog/concept.jpg"
+              />
+              <button
+                type="button"
+                class="ghost-btn"
+                (click)="toggleHelper('cover')"
+              >
+                Galería
+              </button>
+              <label class="ghost-btn upload-label">
+                {{ uploading() ? 'Subiendo...' : 'Subir' }}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  (change)="onUploadImage($event, 'cover')"
+                  hidden
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="field field-wide">
+            <label>Color de acento del artículo</label>
+            <div class="accent-row">
+              @for (swatch of accentPalette; track swatch.hex) {
+              <button
+                type="button"
+                class="swatch-btn"
+                [class.selected]="liveAccent() === swatch.hex"
+                [style.background-color]="swatch.hex"
+                [attr.aria-label]="swatch.label"
+                [title]="swatch.label"
+                (click)="setAccent(swatch.hex)"
+              ></button>
+              }
+              <input
+                type="color"
+                [value]="pickerHex()"
+                (input)="onColorPickerInput($event)"
+                (change)="onColorPickerInput($event)"
+                class="color-picker-input"
+                aria-label="Selector visual de color de acento"
+                title="Elegir color personalizado"
+              />
+              <input
+                type="text"
+                formControlName="accent"
+                class="hex-input"
+                aria-label="Código hex de acento"
+              />
+            </div>
+          </div>
+        </section>
+
+        @if (activeHelper() === 'cover') {
+        <div class="helper-drawer">
+          <div class="helper-head">
+            <span>Elegir portada desde el proyecto</span>
+            <button type="button" class="ghost-btn" (click)="activeHelper.set('none')">
+              Cerrar
+            </button>
+          </div>
+          <div class="asset-grid">
+            @for (asset of projectAssets(); track asset) {
+            <button
+              type="button"
+              class="asset-tile"
+              (click)="selectCoverAsset(asset)"
+            >
+              <img [src]="asset" [alt]="asset" loading="lazy" referrerpolicy="no-referrer" />
+              <span>{{ asset }}</span>
+            </button>
+            }
+          </div>
+        </div>
+        }
+
+        <div class="format-toolbar" role="toolbar" aria-label="Herramientas de formato y multimedia">
+          <div class="tool-group">
+            <button type="button" (click)="wrapSelection('## ', '', 'Subtítulo')" title="Encabezado H2">H2</button>
+            <button type="button" (click)="wrapSelection('### ', '', 'Sección')" title="Encabezado H3">H3</button>
+            <button type="button" (click)="wrapSelection('**', '**', 'negrita')" title="Negrita (Ctrl+B)">B</button>
+            <button type="button" (click)="wrapSelection('*', '*', 'cursiva')" title="Cursiva (Ctrl+I)">I</button>
+            <button type="button" (click)="wrapSelection('==', '==', 'resaltado')" title="Resaltado">Marca</button>
+            <button type="button" (click)="wrapSelection('`', '`', 'código')" title="Código en línea">Code</button>
+            <button type="button" (click)="wrapSelection('[', '](https://)', 'texto')" title="Enlace (Ctrl+K)">Link</button>
+            <button type="button" (click)="insertSnippet('> Cita editorial')" title="Cita">Cita</button>
+            <button type="button" (click)="insertSnippet('- Elemento 1\n- Elemento 2')" title="Lista">Lista</button>
+            <button type="button" (click)="insertSnippet('- [ ] Tarea pendiente\n- [x] Completado')" title="Checklist">Check</button>
+            <button type="button" (click)="insertSnippet('```typescript\n// código aquí\n```')" title="Bloque de código">Bloque</button>
+            <button type="button" (click)="insertSnippet('| Columna A | Columna B |\n| --- | --- |\n| Dato 1 | Dato 2 |')" title="Tabla">Tabla</button>
+            <button type="button" (click)="insertSnippet('---')" title="Divisor">---</button>
+          </div>
+
+          <div class="tool-group media-group">
+            <button type="button" class="media-btn" [class.active]="activeHelper() === 'image'" (click)="toggleHelper('image')">
+              + Imagen
+            </button>
+            <button type="button" class="media-btn" [class.active]="activeHelper() === 'gallery'" (click)="toggleHelper('gallery')">
+              + Galería
+            </button>
+            <button type="button" class="media-btn" [class.active]="activeHelper() === 'video'" (click)="toggleHelper('video')">
+              + Video
+            </button>
+            <button type="button" class="media-btn" [class.active]="activeHelper() === 'audio'" (click)="toggleHelper('audio')">
+              + Audio
+            </button>
+            <button type="button" class="media-btn" [class.active]="activeHelper() === 'style'" (click)="toggleHelper('style')">
+              + Bloque estilo
+            </button>
+          </div>
+        </div>
+
+        @if (activeHelper() === 'image') {
+        <div class="helper-drawer" [formGroup]="mediaImageForm">
+          <div class="helper-head">
+            <span>Insertar imagen con pie de foto</span>
+            <button type="button" class="ghost-btn" (click)="activeHelper.set('none')">Cerrar</button>
+          </div>
+          <div class="helper-fields">
+            <input type="text" formControlName="src" placeholder="Ruta o URL de imagen" />
+            <input type="text" formControlName="alt" placeholder="Texto alternativo (alt)" />
+            <input type="text" formControlName="caption" placeholder="Pie de foto opcional" />
+            <label class="ghost-btn upload-label">
+              {{ uploading() ? 'Subiendo...' : 'Subir archivo' }}
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" (change)="onUploadImage($event, 'inline')" hidden />
+            </label>
+            <button type="button" class="primary-btn" (click)="insertImageDirective()">Insertar imagen</button>
+          </div>
+          <div class="asset-grid compact">
+            @for (asset of projectAssets(); track asset) {
+            <button type="button" class="asset-tile" (click)="selectMediaAsset(asset)">
+              <img [src]="asset" [alt]="asset" loading="lazy" referrerpolicy="no-referrer" />
+              <span>{{ asset }}</span>
+            </button>
+            }
+          </div>
+        </div>
+        }
+
+        @if (activeHelper() === 'gallery') {
+        <div class="helper-drawer" [formGroup]="mediaGalleryForm">
+          <div class="helper-head">
+            <span>Insertar galería de 2 o 3 imágenes</span>
+            <button type="button" class="ghost-btn" (click)="activeHelper.set('none')">Cerrar</button>
+          </div>
+          <div class="helper-fields">
+            <input type="text" formControlName="img1" placeholder="Imagen 1 (/images/...)" />
+            <input type="text" formControlName="cap1" placeholder="Pie imagen 1" />
+            <input type="text" formControlName="img2" placeholder="Imagen 2 (/images/...)" />
+            <input type="text" formControlName="cap2" placeholder="Pie imagen 2" />
+            <input type="text" formControlName="img3" placeholder="Imagen 3 opcional" />
+            <input type="text" formControlName="cap3" placeholder="Pie imagen 3" />
+            <button type="button" class="primary-btn" (click)="insertGalleryDirective()">Insertar galería</button>
+          </div>
+        </div>
+        }
+
+        @if (activeHelper() === 'video') {
+        <div class="helper-drawer" [formGroup]="mediaVideoForm">
+          <div class="helper-head">
+            <span>Insertar video (YouTube, Vimeo o .mp4)</span>
+            <button type="button" class="ghost-btn" (click)="activeHelper.set('none')">Cerrar</button>
+          </div>
+          <div class="helper-fields">
+            <input type="text" formControlName="src" placeholder="https://youtube.com/watch?v=... o /media/clip.mp4" />
+            <input type="text" formControlName="caption" placeholder="Descripción opcional" />
+            <button type="button" class="primary-btn" (click)="insertVideoDirective()">Insertar video</button>
+          </div>
+        </div>
+        }
+
+        @if (activeHelper() === 'audio') {
+        <div class="helper-drawer" [formGroup]="mediaAudioForm">
+          <div class="helper-head">
+            <span>Insertar reproductor de audio o Spotify</span>
+            <button type="button" class="ghost-btn" (click)="activeHelper.set('none')">Cerrar</button>
+          </div>
+          <div class="helper-fields">
+            <input type="text" formControlName="src" placeholder="URL de Spotify o ruta .mp3/.wav" />
+            <input type="text" formControlName="title" placeholder="Título de la pista" />
+            <button type="button" class="primary-btn" (click)="insertAudioDirective()">Insertar audio</button>
+          </div>
+        </div>
+        }
+
+        @if (activeHelper() === 'style') {
+        <div class="helper-drawer" [formGroup]="styleBlockForm">
+          <div class="helper-head">
+            <span>Insertar bloque editorial estilizado</span>
+            <button type="button" class="ghost-btn" (click)="activeHelper.set('none')">Cerrar</button>
+          </div>
+          <div class="helper-fields">
+            <select formControlName="kind">
+              <option value="note">Caja de nota / Callout</option>
+              <option value="quote">Cita destacada (Pull Quote)</option>
+              <option value="columns">Diseño a 2 columnas</option>
+            </select>
+            @if (styleBlockForm.get('kind')?.value === 'note') {
+            <select formControlName="noteType">
+              <option value="info">Estilo neutro</option>
+              <option value="accent">Estilo acento</option>
+              <option value="warm">Estilo cálido</option>
+            </select>
+            <input type="text" formControlName="title" placeholder="Título de la nota" />
+            }
+            @if (styleBlockForm.get('kind')?.value === 'quote') {
+            <input type="text" formControlName="author" placeholder="Autor de la cita (opcional)" />
+            }
+            <input type="text" formControlName="body" placeholder="Texto del bloque" />
+            <button type="button" class="primary-btn" (click)="insertStyleDirective()">Insertar bloque</button>
+          </div>
+        </div>
+        }
+
+        <div
+          class="panes"
+          [class.only-editor]="viewMode() === 'editor'"
+          [class.only-preview]="viewMode() === 'preview'"
+        >
+          <div class="editor-pane">
+            <div class="pane-head">
+              <span>Markdown (.md)</span>
+              <span>Tab: indentar · Ctrl+B/I/K</span>
+            </div>
+            <textarea
+              #mdTextarea
+              formControlName="content"
+              rows="22"
+              placeholder="Escribe tu artículo en Markdown..."
+              (keydown)="onEditorKeydown($event)"
+            ></textarea>
+          </div>
+
+          <div
+            class="preview-pane"
+            [class.preview-light]="previewTheme() === 'light'"
+            [style.--preview-accent]="liveAccent()"
+          >
+            <div class="pane-head">
+              <span>Vista previa en vivo</span>
+              <button
+                type="button"
+                class="ghost-btn small"
+                (click)="previewTheme.set(previewTheme() === 'light' ? 'dark' : 'light')"
+              >
+                {{ previewTheme() === 'light' ? 'Papel' : 'Nocturno' }}
+              </button>
+            </div>
+
+            <div class="preview-scroll">
+              <h1 class="preview-title">{{ liveTitle() || 'Título del artículo' }}</h1>
+              @if (liveSummary()) {
+              <p class="preview-summary">{{ liveSummary() }}</p>
+              }
+              @if (liveImage()) {
+              <img class="preview-cover" [src]="liveImage()" [alt]="liveTitle()" referrerpolicy="no-referrer" />
+              }
+              <app-formatter
+                [content]="liveContent()"
+                [theme]="previewTheme()"
+                [accent]="liveAccent()"
+              ></app-formatter>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-bar">
+          <div class="export-actions">
+            <button type="button" class="ghost-btn" (click)="downloadMarkdown()">
+              Descargar .md
+            </button>
+            <button type="button" class="ghost-btn" (click)="copyMarkdown()">
+              Copiar .md
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="primary-btn"
+            [disabled]="articleForm.invalid || saving()"
+          >
+            {{
+              saving()
+                ? 'Guardando...'
+                : isEditMode()
+                  ? 'Actualizar .md en proyecto'
+                  : 'Guardar .md en proyecto'
+            }}
+          </button>
+        </div>
+      </form>
     </div>
-  </div>
+    }
+  </main>
 
-  <div>
-    <label for="slug">Slug</label>
-    <input id="slug" formControlName="slug" />
-    <div
-      *ngIf="
-        articleForm.get('slug')?.invalid &&
-        (articleForm.get('slug')?.dirty || articleForm.get('slug')?.touched)
-      "
-    >
-      <small *ngIf="articleForm.get('slug')?.errors?.['required']"
-        >El slug es obligatorio</small
-      >
-      <small *ngIf="articleForm.get('slug')?.errors?.['minlength']"
-        >Debe tener al menos 3 caracteres</small
-      >
-    </div>
-  </div>
-
-  <div>
-    <label for="summary">Resumen</label>
-    <textarea id="summary" formControlName="summary"></textarea>
-    <div
-      *ngIf="
-        articleForm.get('summary')?.invalid &&
-        (articleForm.get('summary')?.dirty ||
-          articleForm.get('summary')?.touched)
-      "
-    >
-      <small *ngIf="articleForm.get('summary')?.errors?.['required']"
-        >El resumen es obligatorio</small
-      >
-      <small *ngIf="articleForm.get('summary')?.errors?.['minlength']"
-        >Debe tener al menos 10 caracteres</small
-      >
-    </div>
-  </div>
-
-  <div>
-    <label for="content">Contenido</label>
-    <textarea id="content" formControlName="content"></textarea>
-    <div
-      *ngIf="
-        articleForm.get('content')?.invalid &&
-        (articleForm.get('content')?.dirty ||
-          articleForm.get('content')?.touched)
-      "
-    >
-      <small *ngIf="articleForm.get('content')?.errors?.['required']"
-        >El contenido es obligatorio</small
-      >
-      <small *ngIf="articleForm.get('content')?.errors?.['minlength']"
-        >Debe tener al menos 20 caracteres</small
-      >
-    </div>
-  </div>
-
-  <div>
-    <label for="image">Imagen (URL)</label>
-    <input id="image" formControlName="image" />
-  </div>
-
-  <button type="submit" [disabled]="articleForm.invalid">
-    {{ isEditMode ? "Actualizar" : "Crear" }}
-  </button>
-</form>
-}
+  <app-footer [current]="'blog'"></app-footer>
+</div>
