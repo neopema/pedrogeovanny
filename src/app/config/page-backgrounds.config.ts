@@ -3,7 +3,8 @@ export type BgEffectId =
   | 'halftone'
   | 'slit-scan'
   | 'topo'
-  | 'glass';
+  | 'glass'
+  | 'prism-aura';
 
 export interface PageBackgroundConfig {
   readonly effect: BgEffectId;
@@ -28,7 +29,8 @@ export type PageBackgroundKey =
   | 'bio'
   | 'music'
   | 'games'
-  | 'archive';
+  | 'archive'
+  | 'linktree';
 
 /**
  * Configuración centralizada de los fondos interactivos WebGL2 por página.
@@ -63,5 +65,11 @@ export const PAGE_BACKGROUNDS: Readonly<
     effect: 'glass',
     imageSrc: '/images/gallery.webp',
     focus: [0.46, 0.48],
+  },
+  linktree: {
+    effect: 'prism-aura',
+    imageSrc: '/images/me.webp',
+    thumbSrc: '/images/me-mobile.webp',
+    focus: [0.4, 0.5],
   },
 };

@@ -436,10 +436,104 @@ void main() {
 }
 `;
 
+// 06: Prismatic Aura & Magnetic Lens (/linktree)
+const FRAG_PRISM_AURA =
+  COMMON_GLSL +
+  `
+vec3 linktreePalette(float t) {
+  vec3 c0 = vec3(0.290, 0.063, 0.165); // #4a102a
+  vec3 c1 = vec3(0.773, 0.090, 0.180); // #c5172e
+  vec3 c2 = vec3(1.000, 0.647, 0.365); // #ffa55d
+  vec3 c3 = vec3(0.988, 0.949, 0.349); // #fcf259
+  vec3 c4 = vec3(0.569, 1.000, 0.078); // #91ff14
+
+  float x = fract(t);
+  vec3 col = mix(c0, c1, smoothstep(0.00, 0.25, x));
+  col = mix(col, c2, smoothstep(0.22, 0.52, x));
+  col = mix(col, c3, smoothstep(0.50, 0.76, x));
+  col = mix(col, c4, smoothstep(0.74, 0.90, x));
+  col = mix(col, c0, smoothstep(0.90, 1.00, x));
+  return col;
+}
+
+void main() {
+  float motion = mix(1.0, 0.12, uReduced);
+  float t = uTime * 0.26 * motion;
+
+  vec2 aspect = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+  vec2 pDelta = (vUv - uPointer) * aspect;
+  float pDist = length(pDelta);
+  float pField = exp(-pDist * pDist * 5.8) * (0.32 + 0.68 * uEnergy);
+  float pulseRing = sin(pDist * 24.0 - uTime * 5.4) * exp(-pDist * 3.6) * uPulse * motion;
+
+  vec2 baseUv = coverUV(vUv, uRes, uTexRes, uFocus);
+
+  // Subtle organic fluid displacement + magnetic cursor pull
+  vec2 flow = vec2(
+    fbm(baseUv * 3.1 + vec2(t * 0.42, -t * 0.28)),
+    fbm(baseUv * 3.1 + vec2(-t * 0.31, t * 0.39) + vec2(3.4, 7.1))
+  ) - 0.5;
+
+  vec2 dirP = pDelta / max(pDist, 1e-4);
+  vec2 warp = flow * (0.016 * motion + 0.032 * pField)
+            + dirP * (pulseRing * 0.020 - pField * 0.018)
+            + uPointerVel * pField * 0.075;
+
+  vec2 sampleUv = clamp(baseUv + warp, 0.002, 0.998);
+
+  // Chromatic prism dispersion around cursor and velocity trails
+  float disp = (0.0018 + 0.0068 * pField + length(uPointerVel) * 0.018 + abs(pulseRing) * 0.007) * motion;
+  vec2 dispDir = normalize(dirP + uPointerVel * 2.0 + vec2(0.001));
+  float r = texture(uTex, clamp(sampleUv + dispDir * disp, 0.002, 0.998)).r;
+  float g = texture(uTex, sampleUv).g;
+  float b = texture(uTex, clamp(sampleUv - dispDir * disp, 0.002, 0.998)).b;
+  vec3 raw = vec3(r, g, b);
+  float lum = luma(raw);
+
+  // Edge detection for luminous aura contours around subject
+  vec2 px = 2.2 / normTexRes(uTexRes);
+  float lx = luma(texture(uTex, clamp(sampleUv + vec2(px.x, 0.0), 0.002, 0.998)).rgb)
+           - luma(texture(uTex, clamp(sampleUv - vec2(px.x, 0.0), 0.002, 0.998)).rgb);
+  float ly = luma(texture(uTex, clamp(sampleUv + vec2(0.0, px.y), 0.002, 0.998)).rgb)
+           - luma(texture(uTex, clamp(sampleUv - vec2(0.0, px.y), 0.002, 0.998)).rgb);
+  float edge = clamp(length(vec2(lx, ly)) * 3.4, 0.0, 1.0);
+
+  // Dark moody base tone so bright outdoor background turns nocturnal & high-contrast
+  vec3 deepCanvas = vec3(0.028, 0.024, 0.038);
+  vec3 portraitGrade = mix(deepCanvas, raw * vec3(0.62, 0.56, 0.58), smoothstep(0.06, 0.92, lum));
+
+  // Iridescent aura wash reacting to time, flow and pointer distance
+  float auraPhase = t * 0.22 + flow.x * 0.55 + vUv.y * 0.35 - pDist * 0.28;
+  vec3 auraCol = linktreePalette(auraPhase);
+
+  // Spotlight reveals warmer photographic detail near pointer
+  vec3 col = mix(portraitGrade * 0.58, portraitGrade * 0.92, 0.25 + 0.75 * pField);
+  col = mix(col, auraCol * (0.28 + 0.55 * lum), 0.34 - 0.12 * pField);
+
+  // Chromatic contour glow & tap shockwave shimmer
+  vec3 edgeCol = linktreePalette(auraPhase + 0.38);
+  col += edgeCol * edge * (0.24 + 0.42 * pField + abs(pulseRing) * 0.65);
+  col += auraCol * abs(pulseRing) * 0.32;
+
+  // Radial darkroom vignette keeping foreground cards crisp
+  float vig = smoothstep(1.24, 0.18, length((vUv - vec2(0.46, 0.52)) * vec2(1.02, 0.92)));
+  col *= mix(0.36, 0.88, vig);
+
+  // Subtle vertical scrim toward bottom/center for text legibility
+  col *= mix(0.68, 0.95, smoothstep(0.0, 0.65, vUv.y));
+
+  float grain = (hash21(gl_FragCoord.xy + fract(uTime * 18.7) * 100.0) - 0.5) * 0.045;
+  col = clamp(col + grain, 0.0, 1.0);
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
 export const SHADERS_BY_EFFECT: Readonly<Record<BgEffectId, string>> = {
   solarized: FRAG_SOLARIZED,
   halftone: FRAG_HALFTONE,
   'slit-scan': FRAG_DEPTH,
   topo: FRAG_TOPO,
   glass: FRAG_GLASS,
+  'prism-aura': FRAG_PRISM_AURA,
 };
