@@ -1,62 +1,12 @@
-@font-face {
-  font-family: "Cal Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/CalSans-latin.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "DM Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/DMMono-400-normal-latin.woff2") format("woff2");
-}
-
 .editor-shell {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-  height: 100vh;
-  height: 100svh;
-  overflow-y: auto;
-  overflow-x: hidden;
   font-family: "DM Mono", monospace;
 
-  &::-webkit-scrollbar {
-    width: 0.42rem;
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
   }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(197, 23, 46, 0.58);
-    border-radius: 1rem;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 165, 93, 0.85);
-  }
-
-  &::-webkit-scrollbar-track {
-    background-color: rgba(74, 16, 42, 0.2);
-    border-radius: 1rem;
-  }
-
-  &::-webkit-scrollbar-track:hover {
-    background-color: rgba(74, 16, 42, 0.38);
-  }
-}
-
-app-header,
-app-footer {
-  flex-shrink: 0;
-}
-
-app-footer {
-  margin-top: auto;
 }
 
 .editor-main {
@@ -68,14 +18,17 @@ app-footer {
   box-sizing: border-box;
 }
 
+.auth-card,
+.editor-workspace {
+  background: rgba(8, 8, 14, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
 .auth-card {
   max-width: 28rem;
   margin: 4rem auto;
   padding: 2rem;
-  background: rgba(8, 8, 14, 0.88);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 0;
 
   h1 {
     margin: 0 0 0.75rem;
@@ -93,7 +46,6 @@ app-footer {
     code {
       background: rgba(255, 255, 255, 0.1);
       padding: 0.1rem 0.35rem;
-      border-radius: 0;
     }
   }
 
@@ -104,11 +56,9 @@ app-footer {
     input {
       flex: 1;
       padding: 0.6rem 0.85rem;
-      border-radius: 0;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.06);
       color: #ffffff;
-      font-family: "DM Mono", monospace;
       font-size: 0.86rem;
 
       &:focus {
@@ -126,10 +76,7 @@ app-footer {
 }
 
 .editor-workspace {
-  background: rgba(8, 8, 14, 0.88);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 0;
+  border-color: rgba(255, 255, 255, 0.13);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -168,11 +115,9 @@ app-footer {
 
 .post-select {
   padding: 0.48rem 0.75rem;
-  border-radius: 0;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: #0d0d14;
   color: #ffffff;
-  font-family: "DM Mono", monospace;
   font-size: 0.78rem;
 }
 
@@ -184,7 +129,6 @@ app-footer {
 .mode-switch {
   display: flex;
   padding: 0.2rem;
-  border-radius: 0;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
 
@@ -194,7 +138,6 @@ app-footer {
     border-radius: 0.4rem;
     background: transparent;
     color: rgba(255, 255, 255, 0.72);
-    font-family: "DM Mono", monospace;
     font-size: 0.75rem;
     cursor: pointer;
 
@@ -213,7 +156,6 @@ app-footer {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: 0;
   background: rgba(23, 197, 90, 0.15);
   border: 1px solid rgba(23, 197, 90, 0.45);
   font-size: 0.82rem;
@@ -252,11 +194,9 @@ app-footer {
 
     input[type="text"] {
       padding: 0.56rem 0.78rem;
-      border-radius: 0;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.05);
       color: #ffffff;
-      font-family: "DM Mono", monospace;
       font-size: 0.83rem;
 
       &:focus {
@@ -301,7 +241,6 @@ app-footer {
     height: 2.1rem;
     padding: 0.15rem;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 0;
     background: rgba(255, 255, 255, 0.05);
     cursor: pointer;
 
@@ -309,11 +248,7 @@ app-footer {
       padding: 0;
     }
 
-    &::-webkit-color-swatch {
-      border: 0;
-      border-radius: 0;
-    }
-
+    &::-webkit-color-swatch,
     &::-moz-color-swatch {
       border: 0;
       border-radius: 0;
@@ -332,7 +267,6 @@ app-footer {
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.65rem;
-  border-radius: 0;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);
 
@@ -348,7 +282,6 @@ app-footer {
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.06);
     color: rgba(255, 255, 255, 0.9);
-    font-family: "DM Mono", monospace;
     font-size: 0.74rem;
     cursor: pointer;
     white-space: nowrap;
@@ -368,7 +301,6 @@ app-footer {
 
 .helper-drawer {
   padding: 0.9rem;
-  border-radius: 0;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.16);
   display: flex;
@@ -392,11 +324,9 @@ app-footer {
     select {
       flex: 1 1 12rem;
       padding: 0.5rem 0.75rem;
-      border-radius: 0;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: #0d0d14;
       color: #ffffff;
-      font-family: "DM Mono", monospace;
       font-size: 0.78rem;
     }
   }
@@ -429,7 +359,6 @@ app-footer {
       height: 5rem;
       object-fit: cover;
       background: #0d0d14;
-      border-radius: 0;
     }
 
     span {
@@ -452,10 +381,7 @@ app-footer {
   gap: 1rem;
   align-items: stretch;
 
-  &.only-editor .preview-pane {
-    display: none;
-  }
-
+  &.only-editor .preview-pane,
   &.only-preview .editor-pane {
     display: none;
   }
@@ -465,7 +391,6 @@ app-footer {
 .preview-pane {
   display: flex;
   flex-direction: column;
-  border-radius: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
   overflow: hidden;
   min-height: 28rem;
@@ -483,7 +408,6 @@ app-footer {
     border: 0;
     background: transparent;
     color: rgba(248, 248, 250, 0.94);
-    font-family: "DM Mono", monospace;
     font-size: 0.86rem;
     line-height: 1.65;
     resize: vertical;
@@ -542,7 +466,6 @@ app-footer {
     width: 100%;
     max-height: 15rem;
     object-fit: cover;
-    border-radius: 0;
     margin-bottom: 1.25rem;
     display: block;
   }
@@ -574,17 +497,21 @@ app-footer {
   }
 }
 
+.primary-btn,
+.ghost-btn,
+.danger-btn {
+  border-radius: 0.5rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .primary-btn {
   padding: 0.62rem 1.2rem;
-  border-radius: 0.5rem;
   border: 0;
   background: #ffffff;
   color: #07070b;
-  font-family: "DM Mono", monospace;
   font-size: 0.82rem;
   font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
 
   &:hover:not(:disabled) {
     background: #fcf259;
@@ -596,16 +523,16 @@ app-footer {
   }
 }
 
-.ghost-btn {
+.ghost-btn,
+.danger-btn {
   padding: 0.5rem 0.85rem;
-  border-radius: 0.5rem;
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+.ghost-btn {
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
-  font-family: "DM Mono", monospace;
-  font-size: 0.78rem;
-  cursor: pointer;
-  white-space: nowrap;
 
   &.small {
     padding: 0.25rem 0.55rem;
@@ -626,14 +553,8 @@ app-footer {
 }
 
 .danger-btn {
-  padding: 0.5rem 0.85rem;
-  border-radius: 0.5rem;
   border: 0;
   background: #c5172e;
-  color: #ffffff;
-  font-family: "DM Mono", monospace;
-  font-size: 0.78rem;
-  cursor: pointer;
 }
 
 @media (width >= 768px) {
