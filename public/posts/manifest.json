@@ -1,35 +1,16 @@
 [
   {
-    "slug": "atmosferas-vivas-shaders-y-el-juego-de-la-vida",
-    "title": "Construyendo atmósferas vivas: shaders y el juego de la vida",
-    "summary": "Cómo combinar autómatas celulares, paletas orgánicas y tipografía monoespaciada para que leer en la web se sienta como habitar un sistema vivo.",
-    "image": "/images/_blog/concept.jpg",
-    "tags": ["arte generativo", "shaders", "web"],
-    "accent": "#c5172e",
-    "createdAt": "2026-11-18T18:30:00.000Z",
-    "updatedAt": "2026-11-18T18:30:00.000Z",
-    "readTime": 2
-  },
-  {
-    "slug": "arinu-y-el-diseno-de-mundos-pequenos",
-    "title": "Arinu y el diseño de mundos pequeños con alma",
-    "summary": "Notas de desarrollo sobre dirección de arte, escalas íntimas y cómo construir mecánicas que cuentan una historia sin necesidad de cinemáticas.",
-    "image": "/images/_blog/games_a.jpg",
-    "tags": ["gamedev", "arinu", "diseño"],
-    "accent": "#ffa55d",
-    "createdAt": "2026-10-29T16:00:00.000Z",
-    "updatedAt": "2026-10-29T16:00:00.000Z",
-    "readTime": 2
-  },
-  {
-    "slug": "que-bailen-los-gusanos-textura-sonora",
-    "title": "Que bailen los gusanos: textura sonora y procesos híbridos",
-    "summary": "Apuntes sobre producción musical independiente, mezcla entre sintetizadores cálidos y percusión orgánica, y el puente entre sonido e imagen.",
-    "image": "/images/que-bailen-los-gusanos-cover.webp",
-    "tags": ["música", "demus", "producción"],
-    "accent": "#17c55a",
-    "createdAt": "2026-09-14T20:15:00.000Z",
-    "updatedAt": "2026-09-14T20:15:00.000Z",
+    "slug": "un-saludo-un-poema-y-una-foto",
+    "title": "Un saludo, un poema y una foto",
+    "summary": "(re)Introducción a la web y el blog.",
+    "image": "/images/_blog/first_post.jpeg",
+    "tags": [
+      "software",
+      "opinión"
+    ],
+    "accent": "#11a27d",
+    "createdAt": "2026-12-04T05:07:05.259Z",
+    "updatedAt": "2026-12-04T05:40:31.759Z",
     "readTime": 2
   }
 ]
